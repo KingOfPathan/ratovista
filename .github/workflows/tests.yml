@@ -1,0 +1,23 @@
+# At every upload, and again before every release: builds the image, runs all tests inside it, and installs it as on a NAS.
+name: Tests
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, fixed so that nobody can change it later
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build -t ratovista-test:1 .
+      - name: All tests inside the image, without a network
+        run: docker run --rm --init --network none -e TMPDIR=/tmp -v "$PWD:/src:ro" -w /src ratovista-test:1 node --test
+      - name: Install on a throwaway machine as on a NAS
+        run: sudo env GITHUB_ACTIONS=true "$(command -v node)" deploy/try-install.mjs ratovista-test:1

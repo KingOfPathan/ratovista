@@ -1,0 +1,83 @@
+# Ratovista for TrueNAS 24.10 or newer.
+#
+# 1. Make a folder (dataset) for the data and let the user "apps" (number 568) change it.
+# 2. Change the ONE line marked EDIT below to that folder.
+# 3. Paste all of this into Apps > Discover Apps > (three dots) > Install via YAML.
+#    Type the name ratovista, in small letters, and save.
+# 4. The first-start code is under Workloads > View Logs.
+#
+# Is port 8090 taken? Change the first 8090 under "ports" and the one under "x-portals".
+# "stable" always means the newest version, and TrueNAS shows when there is one.
+
+x-portals:                        # the buttons on the app page in TrueNAS
+  - name: Open Ratovista
+    scheme: http
+    host: 0.0.0.0                 # TrueNAS puts in the address you use for TrueNAS itself
+    port: 8090
+    path: /
+  - name: Project page
+    scheme: https
+    host: github.com
+    port: 443
+    path: /OWNER/ratovista
+x-notes: |                        # shown on the app page in TrueNAS. The long line is the logo.
+  ![Ratovista](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MiIgaGVpZ2h0PSI3MiIgdmlld0JveD0iMCAwIDQ4IDQ4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlJhdG92aXN0YSI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiMwQjNCNEEiLz48ZyBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAzOFYxMUgzNlYyOEgxMk0yNSAyOEwzNSAzOCIgc3Ryb2tlPSIjRjRGMUU4IiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMTkgMTYuOEgyOS41TTE5IDIyLjRIMjkuNSIgc3Ryb2tlPSIjRjJBMzNBIiBzdHJva2Utd2lkdGg9IjMuMiIvPjwvZz48L3N2Zz4=)
+
+  ## Ratovista
+
+  Exchange rates from your PC to your TV.
+
+  Press **Open Ratovista**. At the first start it asks for a code: open **Workloads**, **View Logs**.
+  Use the address with numbers, such as `http://192.168.1.10:8090`. Names such as `nas.local` are refused on purpose.
+
+  **Only for a network of trusted devices.** The connection is not encrypted. Never open the port to the internet and never use it on a guest Wi-Fi.
+
+  ### Your data
+
+  Everything lies in the one folder named in the install text: rates, designs, the audit log and the key of the TV app.
+  Deleting the app does not delete that folder. Still, download a backup in Ratovista now and then and keep it on another device.
+  Without the key, TVs refuse updates and the TV app has to be installed again.
+
+  ### Updates
+
+  Download a backup first. There is no way back to an older version without one.
+  Then click the **name** of the app, and under **Application Info** open the three dots and choose **Update**.
+  TrueNAS always shows version 1.0.0 for apps installed this way. The real one is in Ratovista under **Settings**.
+
+services:
+  ratovista:
+    image: ghcr.io/OWNER/ratovista:stable
+    container_name: ratovista
+    restart: unless-stopped       # comes back after a power failure
+    user: "568:568"               # the user "apps" in TrueNAS, no administrator
+    init: true
+    read_only: true               # the app can change nothing but its data folder
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          pids: 100               # the same as pids_limit, newer Docker Compose wants both to agree
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "8090:8090"
+    volumes:
+      - type: bind
+        source: /mnt/tank/apps/ratovista    # EDIT: your folder for the data
+        target: /data
+        bind:
+          create_host_path: false # a wrong folder stops the installation instead of making an empty one
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

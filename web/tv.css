@@ -1,0 +1,6 @@
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;transform-origin:0 0;overflow:hidden}
+#wait{position:absolute;left:0;right:0;top:45%;text-align:center;color:#fff;font:28px sans-serif}
+#identify{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#0d5c4d;color:#fff;font:700 9vw sans-serif;text-align:center}
+.fade{animation:fade .6s ease both}@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}

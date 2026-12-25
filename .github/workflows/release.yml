@@ -1,0 +1,80 @@
+# Publishes a version. Starts only when a version tag such as v0.2.0 is pushed, and only if all tests pass first.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+concurrency: release
+permissions:
+  contents: read
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+  release:
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release          # waits for the owner to press Approve, once that is set up under Settings > Environments
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Names
+        run: |
+          set -eu
+          VERSION="${GITHUB_REF_NAME#v}"
+          [ "$VERSION" = "$(node -p 'require("./package.json").version')" ]
+          # The image is named after the repository, so a private one for tests never shares an image with the public one
+          REPO="$(printf %s "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          { echo "VERSION=$VERSION"; echo "REPO=$REPO"; echo "IMAGE=ghcr.io/$REPO:$VERSION"; } >> "$GITHUB_ENV"
+          printf %s "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Never replace a published version
+        id: published
+        run: |
+          set -u
+          if docker pull "$IMAGE" 2> "$RUNNER_TEMP/error"; then
+            made=$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")
+            if [ "$made" != "$GITHUB_SHA" ]; then echo "::error::$IMAGE exists already and was made from other files"; exit 1; fi
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif grep -qiE 'manifest unknown|not found' "$RUNNER_TEMP/error"; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            cat "$RUNNER_TEMP/error"; exit 1
+          fi
+      - name: Build, test and publish the image
+        if: steps.published.outputs.exists == 'false'
+        run: |
+          set -eu
+          docker build -t "$IMAGE" --label "org.opencontainers.image.title=Ratovista" --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.licenses=MIT" --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" .
+          docker run --rm --init --network none -e TMPDIR=/tmp -v "$PWD:/src:ro" -w /src "$IMAGE" node --test
+          sudo env GITHUB_ACTIONS=true "$(command -v node)" deploy/try-install.mjs "$IMAGE"    # this very image, not only the one from the tests
+          docker push "$IMAGE"
+      - name: Release page with the install text
+        run: |
+          set -eu
+          case "$VERSION" in *-*) tag=$VERSION; kind=--prerelease;; *) tag=stable; kind=;; esac    # a test version installs itself
+          sed -e "s#ghcr.io/OWNER/ratovista:stable#ghcr.io/$REPO:$tag#" -e "s#/OWNER/ratovista#/$REPO#" deploy/install.yaml > install.yaml
+          if grep -q OWNER install.yaml; then echo "A name is missing in the install text"; exit 1; fi
+          docker run --rm "$IMAGE" cat /app/licenses/debian-packages.txt > debian-packages.txt
+          awk -v head="## $VERSION " 'index($0, head) == 1 { f = 1; next } /^## /{ f = 0 } f' CHANGELOG.md > notes.md
+          [ -s notes.md ]
+          # Files come along at once: a release protected by GitHub takes none afterwards. A half-made draft is made again.
+          state=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2> /dev/null || echo none)
+          if [ "$state" = true ]; then gh release delete "$GITHUB_REF_NAME" --yes; fi
+          [ "$state" = false ] || gh release create "$GITHUB_REF_NAME" $kind --verify-tag --title "Ratovista $VERSION" --notes-file notes.md install.yaml debian-packages.txt
+      - name: Move stable to the newest version
+        # TrueNAS compares the image behind "stable" with the one it runs. An older version built again never moves it back.
+        # Only published releases count, so a version that failed does not stand in the way. A failed question stops here, loudly.
+        run: |
+          set -euo pipefail
+          case "$VERSION" in *-*) echo "a test version, stable stays where it is"; exit 0;; esac
+          newest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -V | tail -n 1)
+          if [ "$VERSION" != "$newest" ]; then echo "stable stays where it is, at $newest"; exit 0; fi
+          docker tag "$IMAGE" "ghcr.io/$REPO:stable"
+          docker push "ghcr.io/$REPO:stable"

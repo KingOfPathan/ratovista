@@ -1,0 +1,21 @@
+// Starts the real app on a free port with an empty database.
+import { openStore } from '../server/db.js';
+import { createApp } from '../server/index.js';
+
+export const CODE = 'TEST-CODE', PASSWORD = 'example password 1'; // for tests only
+
+export async function start(t, { login = true, tvPort, tvApp, copyFile } = {}) {
+  const store = openStore(':memory:'), app = createApp(store, { setupCode: CODE, tvPort, tvApp, copyFile });
+  await new Promise(r => app.listen(0, '127.0.0.1', r));
+  t.after(() => { app.closeAllConnections(); app.close(); store.close(); });
+  const base = `http://127.0.0.1:${app.address().port}`;
+  let cookie = '';
+  const get = p => fetch(base + p, { headers: { Cookie: cookie } });
+  const post = async (p, body = {}, type = 'application/json') => {
+    const r = await fetch(base + p, { method: 'POST', headers: { 'Content-Type': type, Cookie: cookie }, body: JSON.stringify(body) });
+    if (r.headers.has('set-cookie')) cookie = r.headers.get('set-cookie').split(';')[0];
+    return r;
+  };
+  if (login) await post('/api/setup', { code: CODE, password: PASSWORD });
+  return { store, base, get, post, cookie: () => cookie, setCookie: c => { cookie = c; } };
+}
