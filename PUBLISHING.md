@@ -77,3 +77,4 @@ GitHub does the rest: it tests again, builds the image, installs it once more, a
 | Version | Date | Points | Missing |
 |---|---|---|---|
 | 0.4.0 | 2026-12-25 | 92 | Windows double-click by a person (4), real phone or tablet (4). The NAS ran an earlier version |
+| 0.4.1 | 2026-12-25 | 77 | The same, and use on a NAS (15), because 0.4.0 came out only hours before. **Below the bar.** The owner decided to release it anyway, because it repairs a fault every new user meets on the first day |

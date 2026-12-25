@@ -133,7 +133,7 @@ export function drawDesign(all) {
     show.onchange = () => { if (s) list.splice(n, 1); else list.push({ board: b.id, rowsPerPage: 10, seconds: 5 }); redraw(show.id); };
     if (!s) return make('tr', {}, make('td', {}, show), make('td', { textContent: name }), make('td', { colSpan: 4, className: 'last', textContent: 'Not shown on the TV' }));
     const result = make('td', { className: 'last' });
-    const count = () => { const p = Math.ceil(b.rows.length / s.rowsPerPage); result.textContent = Number.isFinite(p) ? `${b.rows.length} rows, ${p} ${p === 1 ? 'screen' : 'screens'}` : ''; round(); };
+    const count = () => { const p = Math.ceil(b.rows.length / s.rowsPerPage); result.textContent = !b.rows.length ? 'No rates, so not shown' : Number.isFinite(p) ? `${b.rows.length} rows, ${p} ${p === 1 ? 'screen' : 'screens'}` : ''; round(); };
     const number = (key, limits, label) => {
       const i = make('input', { type: 'number', min: limits.min, max: limits.max, step: 1, required: true, value: s[key] });
       i.setAttribute('aria-label', `${name}, ${label}`);

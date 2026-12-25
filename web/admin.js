@@ -9,7 +9,7 @@ import { drawBackup, restore } from './backup.js';
 import { drawPosters } from './posters.js';
 import { drawSchedules } from './schedules.js';
 import { assign, local, nextChange, showing, usedIn } from '/shared/schedule.js';
-import { changes } from '/shared/checks.js';
+import { changes, forTv, unused } from '/shared/checks.js';
 import { WATERMARK } from '/shared/design.js';
 import { drawTvs, tvSummary } from './tvs.js';
 
@@ -37,12 +37,13 @@ function preview(jump) {
   $('preview-title').textContent = view === 'schedules' && peek ? `Preview: ${chosen.name}` : view === 'design' ? `Preview: ${chosen.name}` : 'Preview';
   $('preview').contentWindow.postMessage({ ...live, jump: typeof jump === 'string' ? jump : '',
     design: { ...live.design, ...(view === 'settings' && { settings }), design: chosen, schedule: null },
-    rates: typed ? { id: 0, at: new Date().toISOString(), boards: state.boards } : live.rates }, location.origin);
+    rates: typed ? { id: 0, at: new Date().toISOString(), boards: forTv(state.boards) } : live.rates }, location.origin);
 }
 // What the button on this page will do, and what the TV shows meanwhile.
 function hint() {
   const { schedule } = state.live.design, next = nextChange(schedule, new Date(), zone()), today = local(new Date(), zone()).date;
   $('now').textContent = `By the schedule now: ${nameOf(showingNow())}.` + (next ? ` From ${next.date === today ? '' : `${new Date(next.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}, `}${next.time}: ${nameOf(next.id)}.` : '');
+  $('unused').hidden = !unused(state.boards[tab]);
   const changed = changes(state.boards, state.live.rates?.boards);
   $('hint').textContent = {
     rates: () => (changed ? `${changed} ${changed === 1 ? 'change is' : 'changes are'} not on the TV yet.` : 'The TV has these rates.'),
@@ -92,7 +93,7 @@ async function move(index, by) {
 }
 function drawTable() {
   $('tabs').replaceChildren(...state.boards.map((b, i) => {
-    const t = make('button', { textContent: word(b.title), onclick: () => { tab = i; drawTable(); } });
+    const t = make('button', { textContent: word(b.title), onclick: () => { tab = i; drawTable(); hint(); } });
     t.setAttribute('aria-pressed', i === tab); return t;
   }));
   const b = state.boards[tab];
@@ -173,12 +174,14 @@ async function published() {
   setTimeout(status, 1500);
 }
 async function send(path, body) {
-  clearTimeout(saveTimer);
+  // Exactly what was there at the click goes to the TV. Whatever is typed after it needs another click.
+  const at = edits, typedOn = () => edits !== at && (say('You typed something meanwhile, so nothing was published. Look at the rates and press Publish rates again.', true), true);
   $('confirm').hidden = true; say('Publishing');
-  await saving; // an older draft must not arrive after this
-  const now = edits, r = await api(path, body);
-  if (r.ok) { if (edits === now) saved = now; wrong.clear(); return published(); }
+  if (!await saveDraft() || typedOn()) return; // saved first, or the last typing is lost when publishing is refused
+  const r = await api(path, body);
+  if (r.ok) { wrong.clear(); return published(); }
   if (r.data.confirm) {
+    if (typedOn()) return;
     say('');
     $('confirm').replaceChildren(make('strong', { textContent: 'Please check before publishing' }),
       make('ul', {}, ...r.data.warnings.map(w => make('li', { textContent: w.message }))),
@@ -192,7 +195,7 @@ async function send(path, body) {
   const first = r.data.errors?.[0];
   if (first) {
     wrong = new Set(errors.map(e => `v-${e.boardId}-${e.rowId}-${e.key}`));
-    tab = Math.max(0, state.boards.findIndex(b => b.id === first.boardId)); drawTable();
+    tab = Math.max(0, state.boards.findIndex(b => b.id === first.boardId)); drawTable(); hint();
     $(`v-${first.boardId}-${first.rowId}-${first.key}`)?.focus();
   }
 }
@@ -204,7 +207,7 @@ async function status() {
   if (r.ok && state) hint();
 }
 const designPage = () => page = { current, designs: state.designs, live: state.live.design, live0: { ...state.live, design: { ...state.live.design, design: current.design } }, showingId: showingNow(), pictures: state.pictures, palettes: state.palettes,
-  boards: state.boards, title: b => word(b.title), languages: settings.languages, logo: state.live.design.settings.logo, preview, published,
+  boards: state.live.rates?.boards ?? forTv(state.boards), title: b => word(b.title), languages: settings.languages, logo: state.live.design.settings.logo, preview, published,
   saved: (id, design) => { state.designs.find(d => d.id === id).design = design; },
   open: id => { current = pickDesign(id); show(view); preview('greeting'); },
   reload: async id => { if (await fetchState()) { current = pickDesign(id); show(view); preview('greeting'); } } };

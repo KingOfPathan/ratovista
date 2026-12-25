@@ -28,7 +28,9 @@ Wait 5 minutes. A restart of the server also ends it.
 
 - "Some rates need fixing": the marked fields are empty or not a number. Use a point, not a comma, and no spaces.
 - Does your phone show only a comma? That comes from its region setting. Use a PC, or change the region.
-- An empty field counts as a mistake, also in the other list. Look at both **Foreign currency** and **Remittance**.
+- An empty field counts as a mistake as soon as its list has any rate. Look at both **Foreign currency** and **Remittance**. A list without any rate is fine, it is just not shown.
+- "Shows only lists that have no rates": the design named in the message would leave the TV empty. To change from one list to the other: open **Design**, **Screens**, show both lists and publish the design, then publish the rates, then hide the list you no longer use.
+- The same message when you bring back a backup: publish rates for both lists first, then try again.
 
 ## The TV shows old rates
 

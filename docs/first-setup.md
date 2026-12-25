@@ -46,7 +46,9 @@ Check the names in the other language. For most currencies only the English name
 3. Press **Publish rates**.
 4. If something looks unusual, for example a change of more than 10 percent or a sell rate below the buy rate, the portal asks first. Look at the number again before you confirm.
 
-Every row in both lists needs a rate. Remove the rows you do not use. Each list needs at least one row. To keep a list off the TV, open **Design**, **Screens** and take away its tick. Its rows still need a rate.
+**Not using remittance?** Leave that list completely empty. It is then not shown on the TV, and nothing else is needed. The same works for the other list.
+
+Once a list has one rate, every row in it needs one. Remove the rows you do not use.
 
 ## 5. Choose a look
 

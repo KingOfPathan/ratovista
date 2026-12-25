@@ -1,5 +1,15 @@
 # Changes
 
+## 0.4.1 (2026-12-25)
+
+- A list without any rate no longer stops publishing. It is left off the TV, so a shop without remittance has nothing to fill in there. A list with only some rates is still refused.
+- Emptying a list that is on the TV must be confirmed.
+- A design, schedule or backup that would leave the TV without any list is refused, with the name of the design.
+- **Fill in** under **Published before** also empties a list that was empty at that time.
+- The last typing is kept when publishing is refused or you go back at the question.
+- A rate typed in the moment after pressing **Publish rates** does not go out with it, and a pasted value that is too long is refused instead of cut.
+- A refused restore no longer replaces the copy for **Undo**.
+
 ## 0.4.0 (2026-12-25)
 
 - The portal works on phones and tablets: pages behind a menu button on a phone, the Publish button always in reach, the preview stays in view while you design, and buttons are large enough for a finger.

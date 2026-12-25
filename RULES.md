@@ -54,6 +54,11 @@ There are no terms of service and no cookie banner: we offer no online service a
 - It is not made for Google Play, which does not allow apps that update themselves.
 - Look up Google's [developer verification](https://developer.android.com/developer-verification) before each release.
 
+## How we write
+
+- Short, plain sentences, understandable without technical knowledge.
+- No em dashes and no semicolons in documents, release notes, commit messages and on the GitHub page. Program code and the licence texts of others are exempt. A test checks the documents.
+
 ## Before each release
 
 The steps and the bar are in [PUBLISHING.md](PUBLISHING.md). On top of that:

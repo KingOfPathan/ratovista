@@ -13,7 +13,7 @@ import { known } from './example.js';
 import { hashPassword, checkPassword, createLimiter, newToken, newSetupCode, sameText, sha256 } from './auth.js';
 import { BASE_NAME, brandApk } from './apk.js';
 import { cleanBrand, cleanSettings, isZone, readLogo, readPicture } from './settings.js';
-import { checkBoard } from '../shared/checks.js';
+import { checkBoard, forTv, showsNothing, unused } from '../shared/checks.js';
 import { cleanTexts, complete, hasText } from '../shared/languages.js';
 import { PALETTES, cleanDesign, cleanTheme } from '../shared/design.js';
 import { cleanSchedule, local, showing, simple, usedIn } from '../shared/schedule.js';
@@ -75,9 +75,20 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
   const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   const nameOf = id => store.design(id)?.name ?? published().designs[id]?.name ?? `design ${id}`;
   // The everyday design stands apart as well, for a TV that still runs an older page.
+  const mustShow = (designs, boards) => {
+    const bad = boards && showsNothing(designs, boards);
+    if (bad) throw new Refused(422, { error: `The design "${bad.name}" shows only lists that have no rates, so the TV would be empty. First open Design, Screens, show both lists and publish that design.` });
+  };
   const publishLook = ({ schedule, designs, settings }, user, entry) => {
     const id = schedule.everyday.day;
+    mustShow(usedIn(schedule).map(x => designs[x]), store.latest('rates')?.payload.boards);
     store.publish('design', { designId: id, design: designs[id], schedule, designs: Object.fromEntries(usedIn(schedule).map(x => [x, designs[x]])), settings }, user, entry);
+  };
+
+  // Asked before anything is replaced, also the copy for Undo.
+  const showable = look => {
+    const boards = store.latest('rates')?.payload.boards, bad = boards && showsNothing(Object.values(look.designs ?? [look.design]), boards);
+    if (bad) throw new Refused(422, { error: `The design "${bad.name}" in this copy shows only lists that have no rates on the TV now, so the TV would be empty. Publish rates for both lists first. Nothing was changed.` });
   };
 
   const live = () => {
@@ -90,21 +101,28 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
   beat.unref();
 
   // Only the typed values are taken from the browser. Names, flags and columns stay as stored.
-  // A draft keeps stored rates that were not sent. Publishing does not: a missing rate must stop it.
+  // A draft keeps stored rates that were not sent. Publishing does not: a missing rate (null) must stop it, also in a list that is otherwise empty.
   const mergeValues = (sent, keep) => {
     if (!sent || typeof sent !== 'object') throw new Refused(400, { error: 'Rates are missing.' });
     return store.boards().map(b => ({ ...b, rows: b.rows.map(r => ({ ...r,
       values: Object.fromEntries(b.columns.map(c => {
-        const v = sent[b.id]?.[r.id]?.[c.key];
-        return [c.key, typeof v === 'string' ? v.slice(0, 30) : keep ? r.values[c.key] : ''];
+        const x = sent[b.id]?.[r.id]?.[c.key], v = typeof x === 'string' ? x.trim() : x;
+        return [c.key, typeof v === 'string' ? (v.length > 30 ? `${v.slice(0, 29)}…` : v) // the mark keeps a cut value from passing as a rate
+          : keep ? r.values[c.key] : null];
       })) })) }));
   };
 
   const check = boards => {
     const last = store.latest('rates')?.payload.boards ?? [], limit = store.settings().changeLimit;
     const out = { errors: [], warnings: [], boards: [] };
+    if (boards.every(unused)) out.errors.push({ boardId: boards[0].id, rowId: null, key: null, code: 'empty', message: 'Type the rates of at least one list.' });
     for (const b of boards) {
-      const r = checkBoard(b, last.find(x => x.id === b.id)?.rows, limit);
+      const old = last.find(x => x.id === b.id)?.rows;
+      if (unused(b)) {
+        if (old?.length) out.warnings.push({ boardId: b.id, rowId: null, key: null, code: 'list_empty', message: `"${Object.values(b.title).find(Boolean)}" has no rates, so the TV will not show it any more.` });
+        out.boards.push(b); continue;
+      }
+      const r = checkBoard(b, old, limit);
       out.errors.push(...r.errors.map(e => ({ boardId: b.id, ...e })));
       out.warnings.push(...r.warnings.map(e => ({ boardId: b.id, ...e })));
       out.boards.push({ ...b, rows: r.rows });
@@ -117,13 +135,15 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
   const publishRates = (boards, confirmed, ctx) => {
     const r = check(boards);
     if (r.errors.length) throw new Refused(422, { error: 'Some rates need fixing.', errors: r.errors, warnings: r.warnings });
+    const sent = forTv(r.boards);
+    mustShow(Object.values(published().designs), sent);
     const seen = new Set(Array.isArray(confirmed) ? confirmed : []);
     if (r.warnings.some(w => !seen.has(key(w)))) {
       throw new Refused(409, { error: 'Please confirm these rates.', warnings: r.warnings, confirm: r.warnings.map(key) });
     }
-    const last = store.latest('rates'), changes = rateChanges(last?.payload.boards, r.boards), yes = r.warnings.map(w => w.message ?? key(w));
+    const last = store.latest('rates'), changes = rateChanges(last?.payload.boards, sent), yes = r.warnings.map(w => w.message ?? key(w));
     const text = (last ? `${count(changes.length, 'rate')} changed.` : 'First rates.') + (yes.length ? ` ${count(yes.length, 'warning')} confirmed.` : '');
-    const id = store.tx(() => { store.saveBoards(r.boards); return store.publish('rates', { boards: r.boards }, ctx.user, note(ctx, 'rates.publish', text, { changes, ...(yes.length && { confirmed: yes }) })); });
+    const id = store.tx(() => { store.saveBoards(r.boards); return store.publish('rates', { boards: sent }, ctx.user, note(ctx, 'rates.publish', text, { changes, ...(yes.length && { confirmed: yes }) })); });
     push();
     return { id };
   };
@@ -276,7 +296,8 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
       if (!p || p.kind !== 'rates') throw new Refused(404, { error: 'That version was not found.' });
       const missing = [];
       const filled = store.boards().map(board => ({ ...board, rows: board.rows.map(row => {
-        const old = p.payload.boards.find(x => x.id === board.id)?.rows.find(x => x.id === row.id);
+        const list = p.payload.boards.find(x => x.id === board.id), old = list?.rows.find(x => x.id === row.id);
+        if (list && !list.rows.length) return { ...row, values: Object.fromEntries(board.columns.map(c => [c.key, ''])) }; // the list was not used then
         if (!old) { missing.push(row.name); return row; }
         return { ...row, values: Object.fromEntries(board.columns.map(c => [c.key, old.values[c.key] ?? ''])) };
       }) }));
@@ -423,8 +444,8 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
         copyFileSync(copyFile, file);
         const old = openBackup(file);
         if (!old) throw new Refused(422, { error: 'The saved copy is damaged. Use a backup file instead.' });
-        old.close();
-        keepCopy();
+        const look = old.latest('design').payload; old.close();
+        showable(look); keepCopy();
         store.restore(file, ctx.user, note(ctx, 'backup.undo', 'Everything is as it was before the last restore or reset. Its rates came back as a draft only.'), true);
       });
       makeApp(); push();
@@ -468,15 +489,15 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
     const old = openBackup(file);
     if (!old) throw new Refused(422, { error: 'This is not a complete backup of this app, or it was changed. Nothing was restored.' });
     const l = local(new Date(old.audit({ limit: 1 })[0].at), old.settings().timeZone), made = `${l.date}, ${l.time}`;
-    old.close();
-    return work(file, made);
+    const look = old.latest('design').payload; old.close();
+    return work(file, made, look);
   });
   const uploads = {
     'POST /api/backup/restore': async (req, ctx) => {
       let password; try { password = decodeURIComponent(req.headers['x-password'] ?? ''); } catch { /* not a password */ }
       await confirmed(ctx, password);
-      return received(req, (file, made) => {
-        keepCopy();
+      return received(req, (file, made, look) => {
+        showable(look); keepCopy();
         store.restore(file, ctx.user, note(ctx, 'backup.restore', `Designs, posters, colour sets, schedule, settings and lists from the backup of ${made}. Its rates came back as a draft only.`));
         makeApp();
         push();

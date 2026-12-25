@@ -58,7 +58,7 @@ export function drawAudit(timeZone) {
     then.replaceChildren(text('p', design ? `Design by the schedule: ${design.name}. Published ${say(design.at)} by ${design.user}.` : 'No design was published yet.'),
       text('p', rates ? `Rates no. ${rates.id}, published ${say(rates.at)} by ${rates.user}.` : 'No rates were published yet, so the TV showed none.'),
       ...tvs.map(t => text('p', `TV "${t.name}": ${t.online ? 'connected' : 'not connected'}. ${!t.confirmed ? 'It had not confirmed anything yet.' : t.confirmed.rates === rates?.id ? `It confirmed these rates on ${say(t.confirmed.at)}.` : `It last confirmed rates no. ${t.confirmed.rates}, on ${say(t.confirmed.at)}.`}`)),
-      ...(rates?.boards ?? []).map(b => make('div', { className: 'wide', tabIndex: 0, role: 'region', ariaLabel: word(b.title) }, make('h3', { textContent: word(b.title) }), make('table', { className: 'changes' }, make('thead', {}, make('tr', {}, ...['Name', 'Code', ...b.columns.map(c => word(c.label))].map(x => text('th', x)))),
+      ...(rates?.boards ?? []).filter(b => b.rows.length).map(b => make('div', { className: 'wide', tabIndex: 0, role: 'region', ariaLabel: word(b.title) }, make('h3', { textContent: word(b.title) }), make('table', { className: 'changes' }, make('thead', {}, make('tr', {}, ...['Name', 'Code', ...b.columns.map(c => word(c.label))].map(x => text('th', x)))),
         make('tbody', {}, ...b.rows.map(x => make('tr', {}, ...[word(x.names), x.code, ...b.columns.map(c => x.values[c.key])].map(v => text('td', v)))))))));
   };
   const open = path => { window.open(`${path}?${query()}`, '_blank'); setTimeout(reopen, 1500); };

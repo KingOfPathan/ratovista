@@ -22,7 +22,7 @@ The TV shows an **address** and a **code** of six digits.
 1. In the portal, on the **TVs** page, type both under **Add a TV**, and give the TV a name, for example Front counter.
 2. Press **Add TV**. The rates appear on the TV.
 
-The TV shows only rates that were published. Nothing there yet? Fill in both lists under **Rates** and press **Publish rates**.
+The TV shows only rates that were published. Nothing there yet? Type your rates under **Rates** and press **Publish rates**.
 
 ## 3. Let it come back by itself
 

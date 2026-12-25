@@ -1,6 +1,6 @@
 # Privacy
 
-As of 2026-12-25, version 0.4.0. This describes what the program does. It is not legal advice.
+As of 2026-12-25, version 0.4.1. This describes what the program does. It is not legal advice.
 
 **In short:** Ratovista runs on your own server. It has no account with us, no tracking, no advertising and no usage statistics. We, the authors, receive nothing from your installation and cannot see it.
 

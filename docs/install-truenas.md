@@ -83,7 +83,7 @@ More: [Troubleshooting](troubleshooting.md).
 
 TrueNAS looks for new versions about once a day. It always shows version 1.0.0 for apps installed this way. The real version is at the bottom of **Settings** in Ratovista.
 
-**To stay on one version**, replace `stable` in the install text with the number, for example `0.4.0`.
+**To stay on one version**, replace `stable` in the install text with the number, for example `0.4.1`.
 
 ## Remove
 

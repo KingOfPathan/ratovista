@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { start, CODE, PASSWORD } from './helpers.js';
 
 const send = (a, path, data, headers = {}) => fetch(a.base + path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', Cookie: a.cookie(), 'X-Password': encodeURIComponent(PASSWORD), ...headers }, body: data });
@@ -47,4 +50,22 @@ test('a wrong or changed file is refused and nothing changes', async t => {
   assert.equal((await a.post('/api/backup/restore', {})).status, 415);
   const out = await start(t, { login: false });
   assert.equal((await out.get('/api/backup')).status, 401); assert.equal((await send(out, '/api/backup/restore', file)).status, 401);
+});
+
+test('a backup whose look shows only a list without rates is refused, so the TV never goes empty', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'undo-')); t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const a = await start(t, { copyFile: join(dir, 'copy.db') }), { store, post } = a, base = store.design(1), only = { ...base, name: 'Only remittance', screens: base.screens.filter(s => s.board === 'remit') };
+  await publish(a, fill(store));
+  await post('/api/design/publish', { id: 1, design: only });
+  const file = await backup(a);
+  await post('/api/design/publish', { id: 1, design: base });
+  const boards = fill(store); for (const r of boards[1].rows) r.values = { rate: '' };
+  const { confirm } = await (await publish(a, boards)).json();
+  await post('/api/rates/publish', { confirmed: confirm, values: Object.fromEntries(boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, r.values]))])) });
+  const r = await send(a, '/api/backup/restore', file);
+  assert.equal(r.status, 422);
+  assert.match((await r.json()).error, /Only remittance/);
+  assert.equal(store.design(1).name, base.name);
+  assert.deepEqual(store.latest('rates').payload.boards.map(b => b.rows.length), [20, 0]);
+  assert.equal((await (await a.get('/api/state')).json()).undo, null, 'a refused restore leaves the copy for Undo as it was');
 });

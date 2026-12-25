@@ -59,8 +59,16 @@ export function checkBoard(board, lastRows = [], limitPercent = 10) {
   return {errors, warnings, rows};
 }
 
+// A list without any rate is not used, a shop may have no remittance. null means it was not sent, which is a fault.
+export const unused = board => board.rows.every(r => board.columns.every(c => typeof r.values[c.key] === "string" && !r.values[c.key].trim()));
+// The lists as the TV gets them, unused ones without rows. While nothing is typed at all, all of them.
+export const forTv = boards => boards.every(unused) ? boards : boards.map(b => unused(b) ? {...b, rows: []} : b);
+// The first design that would leave the TV without any list.
+export const showsNothing = (designs, boards) => designs.find(d => !d.screens.some(s => boards.find(b => b.id === s.board)?.rows.length));
+
 // How many rows and headings differ from what the TV has. Rates, names, flags, order and removed rows all count.
-export function changes(boards, onTv = []) {
+export function changes(typed, onTv = []) {
+  const boards = forTv(typed);
   const what = r => JSON.stringify([r.code, r.flag, r.names, r.values]), heads = b => JSON.stringify([b.title, b.columns]);
   return boards.reduce((sum, b) => {
     const old = onTv.find(x => x.id === b.id);

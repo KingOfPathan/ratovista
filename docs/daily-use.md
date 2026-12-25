@@ -12,7 +12,7 @@ Works in the browser of a PC, tablet or phone on the same network. Everybody use
 
 On a phone the pages are behind **Menu**, and **Publish** stays at the bottom.
 
-**Typed something wrong?** As long as you have not published, the TV is unchanged. If you have, correct it and publish again, or press **Fill in** under **Published before** to get an earlier set of rates back into the fields. Check them, then publish.
+**Typed something wrong?** As long as you have not published, the TV is unchanged. If you have, correct it and publish again, or press **Fill in** under **Published before** to get an earlier set of rates back into the fields. Check them, then publish. A list that was empty then is emptied again.
 
 **If two people type at the same time**, the last one to publish wins. Agree on who does it.
 

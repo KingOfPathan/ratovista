@@ -120,3 +120,10 @@ test('the public documents exist and their links to each other work', () => {
     }
   for (const f of [...main, ...docs]) assert.ok(read('README.md').includes(`](${f})`), `README does not lead to ${f}`);
 });
+
+test('published texts have no em dashes and no semicolons', () => {
+  const list = dir => readdirSync(join(root, dir)).map(f => `${dir}/${f}`);
+  const files = [...readdirSync(root).filter(f => read('README.md').includes(`](${f})`) && f.endsWith('.md')), 'README.md', ...list('docs').filter(f => f.endsWith('.md')), ...list('.github').filter(f => f.endsWith('.md')), ...list('.github/ISSUE_TEMPLATE')];
+  assert.ok(files.length > 20);
+  for (const f of files) read(f).replace(/```[\s\S]*?```|`[^`\n]*`/g, '').split('\n').forEach((l, i) => assert.ok(!/[\u2013\u2014;]/.test(l), `${f}: ${l.slice(0, 80)}`));
+});
