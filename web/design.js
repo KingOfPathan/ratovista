@@ -1,5 +1,5 @@
 // All saved designs, and the one being changed: look, greeting, order and timing. Saved by itself, on the TV only after Publish.
-import { $, make, api, say, field, iconButton, inLanguage, swatch } from './ui.js';
+import { $, make, api, say, field, iconButton, inLanguage, stack, swatch } from './ui.js';
 import { picker, posterName, readyMade, thumb } from './posters.js';
 import { LANGUAGES } from '/shared/languages.js';
 import { usedIn } from '/shared/schedule.js';
@@ -44,7 +44,7 @@ function drawList({ current, designs, live, showingId, open, reload }) {
     b.setAttribute('aria-pressed', mine); return b;
   });
   const used = planned.includes(current.id);
-  const remove = make('button', { type: 'button', className: 'danger', textContent: 'Delete design', disabled: used, title: used ? 'Take it out of the published schedule first' : '' });
+  const remove = make('button', { type: 'button', className: 'danger', textContent: 'Delete design', disabled: used });
   remove.onclick = async () => {
     if (!confirm(`Delete the design "${current.design.name}"? This cannot be undone.`)) return;
     clearTimeout(timer); unsaved = null;
@@ -56,7 +56,7 @@ function drawList({ current, designs, live, showingId, open, reload }) {
     swatch(o.theme), make('span', {}, o.name, make('small', { textContent: o.when }))));
   return [make('h2', { textContent: 'My designs' }), make('div', { className: 'sets' }, ...cards),
     make('details', { id: 'new-design' }, make('summary', { textContent: 'New design from a ready-made occasion' }), make('div', { className: 'sets' }, ...add)),
-    make('div', { className: 'group' }, make('button', { type: 'button', textContent: 'Copy this design', onclick: () => create({ ...structuredClone(current.design), name: free(`${current.design.name.slice(0, 30)} copy`, designs) }) }), remove)];
+    make('div', { className: 'group' }, make('button', { type: 'button', textContent: 'Copy this design', onclick: () => create({ ...structuredClone(current.design), name: free(`${current.design.name.slice(0, 30)} copy`, designs) }) }), remove, ...(used ? [make('span', { className: 'note', textContent: 'To delete it, take it out of the published schedule first.' })] : []))];
 }
 
 // Changes the open design from another page, then shows it here.
@@ -151,6 +151,7 @@ export function drawDesign(all) {
   };
   const table = make('table', {}, make('thead', {}, make('tr', {}, ...['Show', 'Table', 'Rows on a screen', 'Seconds', 'Result', 'Order'].map(x => make('th', { textContent: x })))),
     make('tbody', {}, ...list.map((s, n) => row(boards.find(b => b.id === s.board), s, n)), ...hidden.map(b => row(b))));
+  stack(table); table.classList.add('screens');
   box.screens = table.querySelector('input');
 
   const nameBox = make('input', { id: 'design-name', value: design.name, required: true, maxLength: 40, autocomplete: 'off' });
@@ -196,7 +197,7 @@ export function drawDesign(all) {
     screens: [make('div', { className: 'wide' }, table), total],
     extras: [make('h2', { textContent: 'Greeting' }), make('div', { className: 'fields' }, field('Occasion artwork', occasion), ...wishes, ...extra),
       make('h2', { textContent: 'Posters as slides' }), make('p', { className: 'note', textContent: 'Shown one after another when all rates have been shown.' }),
-      ...(slides.length ? [make('div', { className: 'wide' }, make('table', {}, make('tbody', {}, ...slides.map(slide))))] : []), more],
+      ...(slides.length ? [make('div', { className: 'wide' }, make('table', { className: 'slides' }, make('tbody', {}, ...slides.map(slide))))] : []), more],
     mark: [mark.part],
   };
   const parts = Object.entries(panes).map(([key, inside]) => { const p = make('div', { hidden: key !== tab }, ...inside); p.dataset.pane = key; return p; });
@@ -209,7 +210,8 @@ export function drawDesign(all) {
     const r = await api('/api/design/publish', { id: current.id, design });
     if (r.ok) { unsaved = null; return published(); }
     say(r.data.error, true);
-    const at = box[r.data.key]; if (at) { open(at.closest('[data-pane]').dataset.pane); at.focus(); }
+    let at = box[r.data.key]; if (at?.validity?.valid) at = at.closest('[data-pane]').querySelector('input:invalid') ?? at; // two tables have the same settings
+    if (at) { open(at.closest('[data-pane]').dataset.pane); at.focus(); }
   };
   round(); drawCards();
   $('design-view').replaceChildren(make('div', { className: 'card' }, cardsBox), make('div', { className: 'card' }, make('div', { className: 'bar' }, tabs), ...parts));

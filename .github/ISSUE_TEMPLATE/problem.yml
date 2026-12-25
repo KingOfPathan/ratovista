@@ -1,0 +1,49 @@
+name: Something does not work
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Please leave out passwords, backups, install codes, company names and real network addresses.
+        For a security problem use **Security**, **Report a vulnerability** instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: Step by step. If there was a message, copy its words.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the bottom of Settings in Ratovista
+      placeholder: 0.4.0
+    validations:
+      required: true
+  - type: dropdown
+    id: server
+    attributes:
+      label: Where does the server run?
+      options: [TrueNAS, Windows, Docker on another computer, From the source]
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: TV and its Android version
+      placeholder: Only if it is about the TV
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: There is nothing private in the text and in the pictures.
+          required: true

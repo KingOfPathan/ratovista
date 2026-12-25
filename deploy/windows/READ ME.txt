@@ -1,0 +1,38 @@
+RATOVISTA FOR WINDOWS
+
+For Windows 10 or 11, 64 bit. Only for a network of trusted devices, never for the internet or a guest Wi-Fi.
+
+START
+1. Unpack the whole ZIP file to a place where it can stay, for example Documents.
+   Do not start it from inside the ZIP file.
+2. Double-click "Start Ratovista". The file is not signed, so Windows may warn you.
+   Go on only if you downloaded it from the Ratovista project page on GitHub.
+3. If Windows Firewall asks, allow private networks only. Without it, no TV can connect.
+4. The browser opens. Type the first-start code from the black window and choose a password.
+   Moving from another computer? Choose "Restore a backup instead".
+
+The black window is Ratovista. Close it to stop. While it is closed, or the PC is off or asleep,
+TVs go on showing the last rates, but you cannot publish.
+
+START BY ITSELF
+Double-click "Start with Windows". Do it again to switch it off.
+
+UPDATE
+1. Download a backup in Ratovista, under Backup.
+2. Close the black window.
+3. Unpack the new ZIP file to the same place and let it replace the files.
+
+YOUR DATA
+It is in a folder of its own. To open it, press Windows+R and type:  %LOCALAPPDATA%\Ratovista
+An update does not touch it. Keep a backup on another device.
+
+FORGOTTEN PASSWORD
+Close the black window. Open the Ratovista folder, click into the address bar, type cmd and press Enter. Then type:
+"Start Ratovista.cmd" --reset-login
+Rates and settings are kept. Start Ratovista again for a new code.
+
+REMOVE IT
+Switch off "Start with Windows" if you use it, close the black window and delete the Ratovista folder.
+To delete your rates and settings as well, delete the data folder named above.
+
+Licence, privacy and other rules are in the folder "app". No warranty: check the rates on the TV yourself.

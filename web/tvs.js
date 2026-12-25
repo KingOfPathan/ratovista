@@ -1,5 +1,5 @@
 // The list of TVs, and adding one with the code it shows.
-import { $, make, api, field } from './ui.js';
+import { $, make, api, field, stack } from './ui.js';
 
 const shown = (tv, latest) => !tv.online ? (tv.seen ? `Offline since ${new Date(tv.seen).toLocaleString()}` : 'Not connected yet')
   : !tv.showing ? 'Connected' : tv.showing.rates === latest.rates && tv.showing.design === latest.design ? 'Showing the latest' : 'Still showing an older version';
@@ -49,7 +49,7 @@ export function drawTvs({ tvs, latest, app, addresses }, refresh) {
       make('td', {}, tv.app || 'Unknown', make('div', { className: 'last', textContent: step(tv) })), make('td', { className: 'tools' }, ...(tv.canUpdate ? [update] : []), identify, ask));
   };
   $('tv-list').replaceChildren(make('h2', { textContent: 'TVs' }), tvs.length
-    ? make('div', { className: 'wide' }, make('table', {}, make('tr', {}, ...['Name', 'Place', 'Now', 'App', 'Actions'].map(t => make('th', { textContent: t }))), ...tvs.map(row)))
+    ? make('div', { className: 'wide' }, stack(make('table', {}, make('tr', {}, ...['Name', 'Place', 'Now', 'App', 'Actions'].map(t => make('th', { textContent: t }))), ...tvs.map(row))))
     : make('p', { textContent: 'No TV added yet.' }));
 }
 export function tvSummary({ tvs, latest }) {

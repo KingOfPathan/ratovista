@@ -59,9 +59,76 @@ details{margin-bottom:14px}summary{cursor:pointer;font-weight:600;color:var(--ac
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px}.legend span{display:flex;align-items:center;gap:7px}.legend i{width:16px;height:16px;border-radius:4px}
 .days{background:var(--act-soft);border-radius:var(--r);padding:14px 16px 4px}.days .group{margin-bottom:12px}
 
-@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;max-width:640px}}
-@media(max-width:760px){#app{display:block}#side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px;gap:8px}#views{display:flex;overflow-x:auto}#views button{width:auto;white-space:nowrap}.foot-links{display:flex;align-items:center;margin:0}header{padding:16px 14px 0}main{padding:14px}.card,#rates-view,#tvs-view,#settings-view{padding:14px}td input{width:92px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 main.alone{grid-template-columns:minmax(0,1100px)}main.alone aside{display:none}.good{color:var(--good);font-weight:600}.seal{font-family:Consolas,monospace;letter-spacing:.03em}.group label{margin-bottom:12px}.group>button{align-self:end;margin-bottom:12px}.bar .group>button{margin-bottom:0}
 #log>tbody>tr>td{vertical-align:top;padding:10px 8px}#log .when{white-space:nowrap}#log details{margin:4px 0 0}#log summary{padding:2px 0;font-size:13.5px}.changes td{font-size:13.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#seal{width:240px}#then h3{margin-top:16px}#move{margin-top:18px}
 #tv-app{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}#tv-app h3{margin-top:18px}#tv-app ol{margin:0 0 12px;padding-left:20px}#tv-app li{margin-bottom:4px}.button{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border:1px solid var(--edge);border-radius:var(--r);background:#fff;color:var(--ink);text-decoration:none}.button:hover{background:#f0f3f7}
+
+/* Tablets and phones. Tables follow the width of their own column, the page follows the width of the screen. */
+section{container-type:inline-size}#menu{display:none}#act:not(:has(>:not([hidden],:empty))){display:none}#act>:first-child{margin-top:0}
+input,select{min-width:0;max-width:100%}
+
+/* The place in the list is also under Edit. */
+@container(max-width:720px){.rates [id^=move-]{display:none}.rates .tools button{margin:0}}
+@media(max-width:1400px){main{grid-template-columns:minmax(0,1fr) 360px}}
+@media(max-width:1180px){
+#app{grid-template-columns:92px minmax(0,1fr)}#side{padding:12px 6px;gap:12px;height:100dvh;overflow-y:auto}
+#side>.brand{content:url(/brand/icon);width:42px;height:42px;padding:0;margin:0 auto;border-radius:9px;flex:none}
+#views button{flex-direction:column;justify-content:center;text-align:center;gap:3px;padding:7px 2px;font-size:12.5px;line-height:1.2;min-height:52px}
+.foot-links{padding:0;justify-items:center;text-align:center;font-size:12.5px}.foot-links button{font-size:12.5px;padding:6px 8px}
+header{padding:18px 20px 0}main{grid-template-columns:minmax(0,1fr) 330px;gap:18px;padding:14px 20px 28px}
+}
+@media(max-width:999px){
+html{scroll-padding:16px 0 130px}
+main,main.alone{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding-bottom:0}aside{display:contents}
+section{flex:none}main.alone{padding-bottom:28px}
+#look{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 18px;padding:14px;align-content:start}#look iframe{grid-row:1/3;margin:0}
+main:not([data-view=rates],[data-view=tvs]) #look{order:-1;position:sticky;top:0;z-index:3;border-radius:0 0 12px 12px;box-shadow:0 6px 14px #17202b1f}
+#act{order:9;position:sticky;bottom:0;z-index:4;margin:auto -20px 0;padding:10px 20px max(10px,env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;box-shadow:0 -6px 14px #17202b14}
+#act>*{margin:0}#hint{flex:1 1 150px;order:1;line-height:1.35}#publish{order:2;width:auto;flex:none;margin-left:auto}#msg{order:0;flex:1 0 100%}#confirm{order:0;flex:1 0 100%;max-height:55dvh;overflow:auto}
+}
+@media(max-width:760px),(max-width:960px) and (max-height:500px){
+html{scroll-padding-top:70px}
+#app{display:block}#side{height:auto;max-height:100dvh;border-right:0;border-bottom:1px solid var(--line);flex-flow:row wrap;align-items:center;justify-content:space-between;gap:0;z-index:6;padding:7px max(14px,env(safe-area-inset-right)) 7px max(14px,env(safe-area-inset-left))}
+#side>.brand{content:normal;width:auto;height:auto;margin:0;flex:0 1 auto;max-width:65%}#side>.brand img{max-height:38px}
+#menu{display:inline-flex}#menu[aria-expanded=true]{background:var(--card);border-color:var(--act);color:var(--act)}
+#views,.foot-links{flex:1 0 100%}#menu[aria-expanded=false]~*{display:none}
+#views{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:10px 0 6px}#views button{flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;font-size:16px}
+.foot-links{display:flex;justify-content:space-between;align-items:center;margin:0;padding:8px 0 4px;border-top:1px solid #c6ced9;font-size:15px}.foot-links button{font-size:15px}
+header{padding:14px 14px 0}main{padding:12px 14px 0}.card,#rates-view,#tvs-view,#settings-view{padding:14px}
+#look{display:block}#look #now{margin-top:10px}#look iframe{max-width:100%}
+main:not([data-view=rates],[data-view=tvs]) #look{top:58px;padding:8px;margin:0 -14px;border-width:0 0 1px;border-radius:0}main:not([data-view=rates],[data-view=tvs]) #look :is(h2,#now){display:none}main:not([data-view=rates],[data-view=tvs]) #look iframe{width:min(100%,calc(26vh*16/9));margin:auto}
+#act{margin:auto -14px 0;padding-inline:14px}
+.tabs{display:flex}.bar>.tabs{flex:1 0 100%}.tabs button{flex:1 1 auto;padding:6px 8px}#rates-view .bar .group button{padding-inline:9px}
+.gallery{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:18px 14px}.picker button{width:calc(50% - 5px)}.picker .thumb{width:100%}
+#login{margin:8vh 14px;padding:22px;max-width:none}
+dialog{padding:16px;max-height:calc(100dvh - 20px)}dialog form>.bar:last-child{bottom:-16px}
+dialog table,dialog tbody{display:block}dialog tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:8px 0;border-bottom:1px solid #e6eaef}dialog :is(td,th){padding:0;border:0}dialog th:first-child{grid-column:1/-1}dialog tr:first-child th:first-child{display:none}
+}
+/* A landscape phone has no height to spare for a preview that stays in view. */
+@media(max-width:960px) and (max-height:500px){main:not([data-view=rates],[data-view=tvs]) #look{position:static}#login{max-width:420px;margin:14px auto}}
+@media(max-width:760px){main[data-view=schedules] #look.card{position:static}}
+@container(max-width:420px){.pairs{grid-template-columns:minmax(0,1fr)}}
+
+/* A finger needs more room than a mouse. Below 16px an iPhone zooms in on every field. */
+@media(pointer:coarse),(max-width:760px){
+button,.button,input,select{min-height:44px}input,select{font-size:16px}input[type=checkbox]{width:24px;height:24px;min-height:0}input[type=range]{min-height:44px;touch-action:pan-y}
+.tick{min-height:44px}summary{padding:11px 0}#log summary{padding:13px 0}.tools button{min-width:44px}.foot-links a{display:inline-flex;align-items:center;min-height:44px}
+.year{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.month button{min-height:44px;font-size:15px}
+input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}button{touch-action:manipulation}
+}
+@container(max-width:600px){
+.stack,.stack tbody,.slides,.slides tbody,.occasions,.occasions tbody,#log,#log>tbody{display:block}.stack tr:has(>th),#log>thead{display:none}
+.stack td,.slides td,.occasions td,#log>tbody>tr>td{border:0;padding:0}
+.stack tr{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e6eaef}.stack td{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.stack td[data-label]::before{content:attr(data-label);color:var(--soft);font-size:13.5px}.stack td:empty,.stack .last:empty{display:none}.stack td:first-child{font-weight:650}.stack .tools{justify-content:flex-start}.stack .tools::before{display:none}.tools button{margin:0 6px 0 0}
+.screens td:nth-child(2){order:-1;font-weight:650}.screens td:nth-child(2)::before{display:none}.screens td:first-child{font-weight:400}
+.rates tr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0}.rates td{flex-wrap:nowrap;gap:8px}.rates td:nth-child(2){flex:1 1 calc(100% - 200px);font-weight:600}.rates td:nth-child(-n+3)::before{display:none}
+.rates td:has(input){flex:1 1 130px;order:2}.rates td input{flex:1 1 0;width:100%}.rates .last{order:3;flex:1 0 100%;justify-content:flex-start;font-size:13.5px}.rates tr:not(:has(.changed)) .last{display:none}
+.slides tr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #e6eaef}.slides td:nth-child(2){flex:1 1 130px;font-weight:600}.slides .tools{margin-left:auto}.slides td:nth-child(3)::after{content:' seconds';color:var(--soft);font-size:13.5px}.slides td input[type=number]{width:70px}
+.occasions tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid #e6eaef}.occasions td{grid-column:1}.occasions td:first-child{font-weight:600}.occasions td:last-child{grid-area:1/2/span 3}
+#log>tbody>tr{display:flex;flex-wrap:wrap;gap:2px 12px;padding:12px 0;border-bottom:1px solid #e6eaef}#log>tbody>tr>td:nth-child(3){flex:1 0 100%;color:var(--soft)}#log>tbody>tr>td:nth-child(3) .last{display:inline;margin-left:8px}#log>tbody>tr>td:nth-child(4){flex:1 0 100%}
+.year{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:92%;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px}.month{scroll-snap-align:start}
+#seal{width:100%}
+}
+@media(hover:none){button:hover{background:#fff}.main:hover,.go:hover{background:var(--act)}#views button:hover,.tabs button:hover{background:none}#views button[aria-current],.tabs button[aria-pressed=true]{background:#fff}.sets button[aria-pressed=true],.picker button[aria-pressed=true]{background:var(--act-soft)}tbody tr:hover{background:none}}

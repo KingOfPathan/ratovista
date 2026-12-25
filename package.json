@@ -1,6 +1,9 @@
 {
   "name": "ratovista",
-  "version": "0.2.1",
+  "version": "0.4.0",
+  "description": "Self-hosted currency exchange rate board and digital signage for Android TV",
+  "keywords": ["exchange-rates", "currency", "rate-board", "digital-signage", "android-tv", "self-hosted"],
+  "license": "MIT",
   "tvAppVersion": "0.2.2",
   "private": true,
   "type": "module",

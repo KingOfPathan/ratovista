@@ -1,4 +1,4 @@
-import { $, make, api, say, icon, iconButton } from './ui.js';
+import { $, make, api, say, icon, iconButton, stack } from './ui.js';
 import { LANGUAGES, pick } from '/shared/languages.js';
 import { editNames, editRow, saveRows } from './row.js';
 import { drawSettings } from './settings.js';
@@ -9,13 +9,14 @@ import { drawBackup, restore } from './backup.js';
 import { drawPosters } from './posters.js';
 import { drawSchedules } from './schedules.js';
 import { assign, local, nextChange, showing, usedIn } from '/shared/schedule.js';
+import { changes } from '/shared/checks.js';
 import { WATERMARK } from '/shared/design.js';
 import { drawTvs, tvSummary } from './tvs.js';
 
 const PAGES = { rates: ['Rates', 'Publish rates'], design: ['Design', 'Publish this design'], schedules: ['Schedules', 'Publish schedule'], posters: ['Posters'], tvs: ['TVs'], brand: ['Brand'], settings: ['Settings', 'Publish settings'], audit: ['Audit log'], backup: ['Backup'] };
 const START = location.hash.slice(1), NAME = document.title;
 let plan, peek = null, poster = null, page = {};
-let state, settings, current, view = Object.hasOwn(PAGES, START) ? START : 'rates', tab = 0, ready = false, saveTimer;
+let state, settings, current, view = Object.hasOwn(PAGES, START) ? START : 'rates', tab = 0, ready = false, saveTimer, saving = null, edits = 0, saved = 0, wrong = new Set();
 
 const word = texts => pick(texts, settings.languages[0]).text;
 const values = () => Object.fromEntries(state.boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, r.values]))]));
@@ -42,9 +43,9 @@ function preview(jump) {
 function hint() {
   const { schedule } = state.live.design, next = nextChange(schedule, new Date(), zone()), today = local(new Date(), zone()).date;
   $('now').textContent = `By the schedule now: ${nameOf(showingNow())}.` + (next ? ` From ${next.date === today ? '' : `${new Date(next.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}, `}${next.time}: ${nameOf(next.id)}.` : '');
-  const changed = state.boards.reduce((sum, b) => sum + b.rows.filter(r => !same(lastRow(b, r)?.values, r.values)).length, 0);
+  const changed = changes(state.boards, state.live.rates?.boards);
   $('hint').textContent = {
-    rates: () => (changed ? `${changed} ${changed === 1 ? 'row differs' : 'rows differ'} from the TV.` : 'The TV has these rates.'),
+    rates: () => (changed ? `${changed} ${changed === 1 ? 'change is' : 'changes are'} not on the TV yet.` : 'The TV has these rates.'),
     design: () => (usedIn(schedule).includes(current.id) ? 'Updates this design wherever the schedule uses it.' : `Becomes the main design, in place of "${nameOf(schedule.everyday.day)}". For certain days only, use Schedules.`),
     schedules: () => (same(plan, schedule) ? 'The TV has this schedule.' : 'You have changes that are not on the TV yet.'),
   }[view]?.() ?? '';
@@ -52,14 +53,25 @@ function hint() {
 function edited() {
   $('confirm').hidden = true; // the warnings no longer match what is typed
   preview();
+  edits++;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveDraft, 600);
 }
-async function saveDraft() {
+// Only what was typed here. A page that was merely open must not bring back older rates.
+// Edits are counted, so one made while saving is saved too, and everybody waits for the same save.
+function saveDraft() {
   clearTimeout(saveTimer);
-  const r = await api('/api/rates/draft', { values: values() });
-  if (!r.ok) say(r.data.error, true);
-  return r.ok;
+  if (!saving && edits === saved) return true;
+  return saving ??= (async () => {
+    try {
+      while (edits !== saved) {
+        const now = edits, r = await api('/api/rates/draft', { values: values() });
+        if (!r.ok) { say(r.data.error, true); return false; }
+        saved = now;
+      }
+      return true;
+    } finally { saving = null; }
+  })();
 }
 // Typed rates are saved first, because changing the list reloads the page's data.
 const listChanged = async () => { await load(); say('List saved. It reaches the TV when you publish the rates.'); };
@@ -101,10 +113,11 @@ function drawTable() {
       make('td', { textContent: word(r.names) }), make('td', { className: 'code', textContent: r.code }),
       ...b.columns.map(c => {
         const mark = i => i.classList.toggle('changed', !!last && last.values[c.key] !== i.value);
-        const i = make('input', { value: r.values[c.key], inputMode: 'decimal', autocomplete: 'off' });
+        const i = make('input', { value: r.values[c.key], inputMode: 'decimal', enterKeyHint: 'next', autocomplete: 'off' });
         i.id = `v-${b.id}-${r.id}-${c.key}`;
         i.setAttribute('aria-label', `${word(r.names)}, ${word(c.label)}`);
-        i.oninput = () => { r.values[c.key] = i.value; i.removeAttribute('aria-invalid'); mark(i); edited(); };
+        if (wrong.has(i.id)) i.setAttribute('aria-invalid', 'true');
+        i.oninput = () => { r.values[c.key] = i.value; i.removeAttribute('aria-invalid'); wrong.delete(i.id); mark(i); edited(); };
         i.onkeydown = e => {
           if (e.key !== 'Enter') return;
           const all = [...$('table').querySelectorAll('input')]; all[all.indexOf(i) + 1]?.focus();
@@ -114,7 +127,7 @@ function drawTable() {
       }), make('td', { className: 'last', textContent: last ? b.columns.map(c => last.values[c.key]).join('   ') : 'not yet' }),
       make('td', { className: 'tools' }, arrow(-1, 'up', 'up'), arrow(1, 'down', 'down'), change));
   });
-  $('table').replaceChildren(make('table', {}, make('thead', {}, head), make('tbody', {}, ...rows)));
+  $('table').replaceChildren(stack(make('table', { className: 'rates' }, make('thead', {}, head), make('tbody', {}, ...rows))));
 }
 function drawHistory() {
   $('history').replaceChildren(...state.history.map((h, i) => make('li', {},
@@ -122,7 +135,7 @@ function drawHistory() {
     make('span', {}, ...(i ? [] : ['On the TV ']), make('button', { textContent: 'Fill in', onclick: () => fillIn(h) })))));
 }
 async function fillIn(h) {
-  clearTimeout(saveTimer);
+  if (!await saveDraft()) return;
   const r = await api('/api/rates/load', { id: h.id });
   if (!r.ok) return say(r.data.error, true);
   await load();
@@ -140,7 +153,10 @@ function refreshPlan(before) {
   if (!there(plan.everyday.day)) plan.everyday.day = published.everyday.day;
 }
 async function fetchState() {
-  const before = state?.live.design.schedule, r = await api('/api/state');
+  let r;
+  // What was typed is saved first, or the answer would replace it.
+  do { if (!await saveDraft()) return false; r = await api('/api/state'); } while (r.ok && edits !== saved);
+  const before = state?.live.design.schedule;
   if (r.ok) { state = r.data; refreshPlan(before); } else say(r.data.error, true);
   return r.ok;
 }
@@ -159,8 +175,9 @@ async function published() {
 async function send(path, body) {
   clearTimeout(saveTimer);
   $('confirm').hidden = true; say('Publishing');
-  const r = await api(path, body);
-  if (r.ok) return published();
+  await saving; // an older draft must not arrive after this
+  const now = edits, r = await api(path, body);
+  if (r.ok) { if (edits === now) saved = now; wrong.clear(); return published(); }
   if (r.data.confirm) {
     say('');
     $('confirm').replaceChildren(make('strong', { textContent: 'Please check before publishing' }),
@@ -170,11 +187,12 @@ async function send(path, body) {
     $('confirm').hidden = false; $('confirm').querySelector('button:last-child').focus();
     return;
   }
-  say([r.data.error, ...(r.data.errors ?? []).map(e => e.message)].join(' '), true);
+  const errors = r.data.errors ?? [], more = errors.length - 3; // the fields are marked, and a long list would cover a phone
+  say([r.data.error, ...errors.slice(0, 3).map(e => e.message), ...(more > 0 ? [`And ${more} more, all marked.`] : [])].join(' '), true);
   const first = r.data.errors?.[0];
   if (first) {
+    wrong = new Set(errors.map(e => `v-${e.boardId}-${e.rowId}-${e.key}`));
     tab = Math.max(0, state.boards.findIndex(b => b.id === first.boardId)); drawTable();
-    for (const e of r.data.errors) $(`v-${e.boardId}-${e.rowId}-${e.key}`)?.setAttribute('aria-invalid', 'true');
     $(`v-${first.boardId}-${first.rowId}-${first.key}`)?.focus();
   }
 }
@@ -214,12 +232,16 @@ const VIEWS = {
     asWatermark: id => usePoster('mark', d => { d.watermark = { ...WATERMARK, on: [...state.boards.map(b => b.id), 'greeting'], ...d.watermark, picture: id, colour: 'original' }; }, 'Put behind the rates of') }),
   settings: () => { if (!$('settings-view').firstChild) drawSettings({ version: state.version, settings, preview, published, languageChanged: drawTable }); },
 };
+// On a phone the pages are behind one button.
+const openMenu = on => $('menu').setAttribute('aria-expanded', on);
 function show(name) {
-  if (name !== view) { peek = poster = null; }
+  if (name !== view) { peek = poster = null; scrollTo(0, 0); }
+  openMenu(false);
   view = name;
   for (const b of $('views').children) if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   for (const p of Object.keys(PAGES)) $(`${p}-view`).hidden = p !== view;
   $('title').textContent = PAGES[view][0]; document.title = `${PAGES[view][0]}, ${NAME}`; $('rates-side').hidden = view !== 'rates'; if (view !== 'rates') $('confirm').hidden = true;
+  document.querySelector('main').dataset.view = view;
   document.querySelector('main').classList.toggle('alone', ['audit', 'backup', 'brand'].includes(view)); // no preview there
   $('publish').hidden = !PAGES[view][1]; $('publish').textContent = PAGES[view][1] ?? '';
   history.replaceState(null, '', `#${view}`);
@@ -263,6 +285,9 @@ async function askLogin() {
 addEventListener('logged-out', askLogin);
 $('logout').onclick = async () => { if (await saveDraft() && await saveDesign() && (await api('/api/logout', {})).ok) location.reload(); };
 $('views').replaceChildren(...Object.entries(PAGES).map(([key, [name]]) => { const b = make('button', { type: 'button', onclick: async () => { if (view === 'design' && !await saveDesign()) return; say(''); show(key); preview(); } }, icon(key), name); b.dataset.view = key; return b; }));
+$('menu').append(icon('menu'), 'Menu'); $('menu').onclick = () => openMenu($('menu').getAttribute('aria-expanded') !== 'true');
+addEventListener('click', e => { if (!$('side').contains(e.target)) openMenu(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
 $('names').onclick = openNames;
 $('add').append(icon('plus'), 'Add currency'); $('add').onclick = () => openRow(-1);
 $('publish').onclick = () => ({ rates: () => send('/api/rates/publish', { values: values() }), design: () => page.publish(), schedules: publishSchedule, settings: () => $('settings').requestSubmit() })[view]();

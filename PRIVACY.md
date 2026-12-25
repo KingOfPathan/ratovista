@@ -1,25 +1,25 @@
 # Privacy
 
-As of 2026-12-25, version 0.2.1. This describes what the program does. It is not legal advice.
+As of 2026-12-25, version 0.4.0. This describes what the program does. It is not legal advice.
 
 **In short:** Ratovista runs on your own server. It has no account with us, no tracking, no advertising and no usage statistics. We, the authors, receive nothing from your installation and cannot see it.
 
 ## What is stored, and where
 
-Everything is in the data folder on your server.
+Everything is in the data folder on your server. On Windows that is `%LOCALAPPDATA%\Ratovista`.
 
 | What | Why | How long |
 |---|---|---|
-| Rates, designs, pictures, company name, settings | To show them on the TV | Until you change or delete them. What was published stays on record |
+| Rates, designs, pictures, company name, settings | To show them on the TV | Until you change or delete them. What was published stays on record, and an old logo stays in the data folder |
 | The password, only as a scrypt hash | Login | Until you change or remove it |
 | Logins | So you stay logged in | 7 days, or until you log out |
 | TVs: name, room, location, app version, when last seen | To manage them | Until you remove the TV |
-| Audit log: time, login name, network address of the device, what was done. Failed logins too | To show later who changed what | **Without limit.** The portal cannot delete entries, on purpose |
+| Audit log: time, login name, network address of the device, what was done, names and places of TVs. Failed logins too | To show later who changed what | **Without limit.** The portal cannot delete entries, on purpose |
 | The signing key of your TV app | So that only your portal can update it | As long as the data folder exists |
 
 Before a restore, a reset or an undo, the server also saves one copy of its data as `before-change.backup` in the same folder, so that the step can be undone. It holds the same things as a backup, also what you deleted or changed since, and stays until the next such step replaces it. Delete the file on the server if you want it gone.
 
-The TV keeps a copy of the last screens, so that it can go on without the server.
+The TV keeps a copy of the last screens, so that it can go on without the server. A browser in which you open **Open TV page** does the same, until you delete the website data of that browser.
 
 ## Cookies
 
@@ -36,7 +36,7 @@ The connection inside your network is not encrypted, see [SECURITY.md](SECURITY.
 ## What we do not control
 
 - **GitHub**, when you visit the project page, download a release or fetch the image. Its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. Whatever you write in an issue there is public.
-- **Android, your browser and TrueNAS** have their own rules. The TV app shows its page with Android System WebView, a part of Android. It can send diagnostic data to Google if the user of the device agreed to that in Android.
+- **Android, Windows, your browser and TrueNAS** have their own rules. The TV app shows its page with Android System WebView, a part of Android. It can send diagnostic data to Google if the user of the device agreed to that in Android.
 
 ## If you run Ratovista for a business
 

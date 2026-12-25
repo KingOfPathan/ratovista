@@ -34,7 +34,7 @@ export function checkBoard(board, lastRows = [], limitPercent = 10) {
     for (const {key, decimals} of board.columns) {
       const rate = values[key] = normalizeRate(row.values?.[key], decimals);
       if (!rate) {
-        errors.push(issue(key, "invalid", "has an invalid rate."));
+        errors.push(issue(key, "invalid", String(row.values?.[key] ?? "").trim() ? "has an invalid rate." : "has no rate yet."));
         continue;
       }
       const old = previous.get(row.id)?.[key];
@@ -57,4 +57,17 @@ export function checkBoard(board, lastRows = [], limitPercent = 10) {
     return {...row, values};
   });
   return {errors, warnings, rows};
+}
+
+// How many rows and headings differ from what the TV has. Rates, names, flags, order and removed rows all count.
+export function changes(boards, onTv = []) {
+  const what = r => JSON.stringify([r.code, r.flag, r.names, r.values]), heads = b => JSON.stringify([b.title, b.columns]);
+  return boards.reduce((sum, b) => {
+    const old = onTv.find(x => x.id === b.id);
+    if (!old) return sum + b.rows.length;
+    const was = new Map(old.rows.map(r => [r.id, what(r)])), is = new Set(b.rows.map(r => r.id));
+    const order = (rows, there) => rows.map(r => r.id).filter(id => there.has(id)).join();
+    return sum + b.rows.filter(r => was.get(r.id) !== what(r)).length + old.rows.filter(r => !is.has(r.id)).length
+      + (order(b.rows, was) !== order(old.rows, is)) + (heads(b) !== heads(old));
+  }, 0);
 }

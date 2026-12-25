@@ -394,7 +394,7 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
     'GET /api/audit/at': (b, ctx) => {
       const zone = store.settings().timeZone, when = moment(ctx.query.get('date'), ctx.query.get('time'), zone);
       if (!when) throw new Refused(422, { error: 'Choose a day and a time.' });
-      const { rates, design, tvs } = store.at(when), p = design?.payload, id = p?.schedule && showing(p.schedule, new Date(when), zone).id;
+      const { rates, design, tvs } = store.at(when), p = design?.payload, id = p?.schedule && showing(p.schedule, new Date(when), p.settings?.timeZone ?? zone).id;
       return { when, rates: rates && { id: rates.id, at: rates.at, user: rates.user, boards: rates.payload.boards },
         design: p ? { id: design.id, at: design.at, user: design.user, name: (id ? p.designs[id] : p.design).name } : null, tvs };
     },
@@ -485,6 +485,8 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
     },
     'POST /api/setup/restore': (req, ctx) => {
       if (store.user()) throw new Refused(409, { error: 'A password is already set. Log in instead.' });
+      // After --reset-login everything is still there, and this would replace it without a copy.
+      if (store.audit().some(e => e.action === 'setup')) throw new Refused(409, { error: 'This server already has data. Set a password first, then use the Backup page.' });
       limited(ctx);
       if (!sameText(String(req.headers['x-setup-code'] ?? '').trim().toUpperCase(), setupCode)) throw new Refused(401, { error: 'That code is not right.' });
       return received(req, (file, made) => {
@@ -637,8 +639,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const last = store.audit({ kind: 'system' }).find(e => e.action.startsWith('app.'));
     store.log({ who: 'server', action: 'app.start', text: last?.action === 'app.start' ? 'App started. It was not stopped properly before.' : 'App started.' });
     const stop = () => { store.log({ who: 'server', action: 'app.stop', text: 'App stopped.' }); store.close(); process.exit(); };
-    process.once('SIGINT', stop); process.once('SIGTERM', stop);
-    createApp(store, { setupCode, copyFile: join(dir, 'before-change.backup') }).listen(port, process.env.HOST ?? '0.0.0.0', () => {
+    for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, stop); // SIGHUP: the window was closed on Windows
+    createApp(store, { setupCode, copyFile: join(dir, 'before-change.backup') }).on('error', e => {
+      console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already used by another program. Close that program, then start Ratovista again.` : e);
+      process.exitCode = 1;
+      stop();
+    }).listen(port, process.env.HOST ?? '0.0.0.0', () => {
       console.log(`Rates: http://localhost:${port}   TV: http://localhost:${port}/tv`);
       if (!store.user()) console.log(`First start. Your code: ${setupCode}`);
     });

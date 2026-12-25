@@ -11,9 +11,10 @@ What we keep to when something goes to GitHub, and what to check before each rel
 | Work of others and their licences, names of others | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | What is stored and what leaves the server | [PRIVACY.md](PRIVACY.md) |
 | Known risks, and how to report a problem | [SECURITY.md](SECURITY.md) |
-| Taking part | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Taking part | [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+| How a version gets out | [PUBLISHING.md](PUBLISHING.md) |
 
-There are no terms of service and no cookie banner: we offer no online service and track nobody. A code of conduct is recommended by GitHub, not required. GitHub's own guidelines apply until there is a community that needs more.
+There are no terms of service and no cookie banner: we offer no online service and track nobody.
 
 ## GitHub
 
@@ -49,16 +50,18 @@ There are no terms of service and no cookie banner: we offer no online service a
 
 ## The TV app
 
-- It asks only for the rights it needs, and the README gives the reason for each.
+- It asks only for the rights it needs, and the [technical description](docs/technical.md) gives the reason for each.
 - It is not made for Google Play, which does not allow apps that update themselves.
 - Look up Google's [developer verification](https://developer.android.com/developer-verification) before each release.
 
 ## Before each release
 
+The steps and the bar are in [PUBLISHING.md](PUBLISHING.md). On top of that:
+
 1. All tests are green, also on GitHub, and first in a private project.
 2. A checked copy with allowed files only. New texts and pictures are read by eye.
 3. No private words in files, history, build logs, image or release files.
 4. Every sentence in README, PRIVACY and SECURITY is true for this version. What was not tested is said.
-5. THIRD-PARTY-NOTICES is complete. Base images are renewed.
+5. THIRD-PARTY-NOTICES is complete. Base images and the Node for Windows are renewed.
 6. The sources above are read again, and the dates here and in PRIVACY.md are changed.
 7. The owner approves.

@@ -4,3 +4,5 @@ table{width:100%;border-collapse:collapse}th{text-align:left;color:#526071;font-
 .changes{margin:4px 0 2px;font-size:12px}.changes td,.changes th{padding:2px 8px 2px 0;border-bottom:1px solid #edf0f4}.nowrap{white-space:nowrap}button{font:inherit;font-weight:600;padding:9px 16px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;cursor:pointer;margin-bottom:18px}button:focus-visible{outline:3px solid #f0a202;outline-offset:2px}
 .sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:50px;break-inside:avoid}.sign p{border-top:1px solid #17202b;padding-top:5px}
 @page{size:A4 landscape;margin:14mm}@media print{button{display:none}body{margin:0;padding:0;max-width:none}}
+
+@media screen and (max-width:700px){body{margin:16px auto;padding:0 14px}td,th{overflow-wrap:break-word}.nowrap{white-space:normal}button{min-height:44px}.sign{gap:20px}}

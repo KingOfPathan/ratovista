@@ -165,8 +165,6 @@ export function openStore(file) {
       store.saveBrand({});
       if (branded) store.nextApp();
       seed(user, e, { ...example.settings, timeZone });
-      // The example rates must not reach a TV that shows real ones.
-      store.saveBoards(store.boards().map(b => ({ ...b, rows: b.rows.map(r => ({ ...r, values: Object.fromEntries(Object.keys(r.values).map(k => [k, ''])) })) })));
     }),
     settings: () => complete(Object.fromEntries(db.prepare('SELECT key, value FROM settings').all()
       .map(r => [r.key, JSON.parse(r.value)]))),
@@ -246,7 +244,9 @@ export function openStore(file) {
 
   function seed(user, e, settings = example.settings) {
     store.saveSettings(settings);
-    example.boards.forEach((b, i) => db.prepare("INSERT INTO boards VALUES ('main', ?, ?, ?)").run(b.id, i, JSON.stringify(b)));
+    // Without the example rates, or somebody could publish them by mistake.
+    const empty = r => ({ ...r, values: Object.fromEntries(Object.keys(r.values).map(k => [k, ''])) });
+    example.boards.forEach((b, i) => db.prepare("INSERT INTO boards VALUES ('main', ?, ?, ?)").run(b.id, i, JSON.stringify({ ...b, rows: b.rows.map(empty) })));
     store.addDesign(example.design);
     store.publish('design', { design: example.design, settings }, user, e);
   }

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isZone } from '../server/settings.js';
 import { CODE, PASSWORD, start } from './helpers.js';
@@ -108,7 +108,15 @@ test('the search before an upload finds what must not go out', { skip: !existsSy
 });
 
 test('the public documents exist and their links to each other work', () => {
-  for (const f of ['README.md', 'PRIVACY.md', 'SECURITY.md', 'RULES.md', 'CONTRIBUTING.md', 'THIRD-PARTY-NOTICES.md', 'CHANGELOG.md'])
-    for (const [, to] of read(f).matchAll(/\]\((?!https?:)([^)#]+)\)/g)) assert.ok(existsSync(join(root, to)), `${f}: ${to}`);
-  for (const f of ['LICENSE', 'PRIVACY.md', 'SECURITY.md', 'THIRD-PARTY-NOTICES.md', 'CONTRIBUTING.md', 'RULES.md']) assert.ok(read('README.md').includes(`](${f})`), `README does not lead to ${f}`);
+  const main = ['LICENSE', 'PRIVACY.md', 'SECURITY.md', 'THIRD-PARTY-NOTICES.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SUPPORT.md', 'RULES.md', 'PUBLISHING.md', 'CHANGELOG.md'], docs = readdirSync(join(root, 'docs')).filter(f => f.endsWith('.md')).map(f => `docs/${f}`);
+  const anchors = f => read(f).split('\n').filter(l => /^#+ /.test(l)).map(l => l.replace(/^#+ /, '').toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/ /g, '-'));
+  for (const f of ['README.md', ...main.slice(1), ...docs])
+    for (const [, a, b] of read(f).matchAll(/\]\(([^)\s]+)\)|src="([^"]+)"/g)) {
+      const to = a ?? b;
+      if (/^https?:|^(\.\.\/)+(releases\/latest|issues)$/.test(to)) continue; // the pages of GitHub itself
+      const [file, part] = to.split('#'), path = file ? join(dirname(f), file) : f;
+      assert.ok(existsSync(join(root, path)), `${f}: ${to}`);
+      if (part) assert.ok(anchors(path).includes(part), `${f}: ${to}`);
+    }
+  for (const f of [...main, ...docs]) assert.ok(read('README.md').includes(`](${f})`), `README does not lead to ${f}`);
 });

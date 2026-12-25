@@ -1,4 +1,5 @@
 # At every upload, and again before every release: builds the image, runs all tests inside it, and installs it as on a NAS.
+# The same for the ZIP file on a real Windows. A release publishes exactly the ZIP file that was tested here.
 name: Tests
 on:
   push:
@@ -21,3 +22,36 @@ jobs:
         run: docker run --rm --init --network none -e TMPDIR=/tmp -v "$PWD:/src:ro" -w /src ratovista-test:1 node --test
       - name: Install on a throwaway machine as on a NAS
         run: sudo env GITHUB_ACTIONS=true "$(command -v node)" deploy/try-install.mjs ratovista-test:1
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make the ZIP file
+        run: node deploy/windows/build.mjs win
+      - name: All tests with the Node from the ZIP file
+        run: win/Ratovista/node.exe --test "test/*.test.js"
+      - name: Unpack and use the ZIP file as a user would
+        run: node deploy/windows/try-zip.mjs win/ratovista-windows.zip
+      - name: Start with Windows, on and off
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'Ratovista.lnk'
+          New-Item -ItemType Directory -Force (Split-Path $link) | Out-Null
+          $script = Resolve-Path 'win/Ratovista/Start with Windows.cmd'
+          '' | cmd /c "`"$script`""
+          if (-not (Test-Path $link)) { throw 'no shortcut was made' }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+          if (-not (Test-Path $target.TargetPath) -or $target.Arguments -ne '--quiet') { throw "wrong shortcut: $($target.TargetPath) $($target.Arguments)" }
+          '' | cmd /c "`"$script`""
+          if (Test-Path $link) { throw 'the shortcut is still there' }
+          exit 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: win/ratovista-windows.zip
+          if-no-files-found: error
+          retention-days: 5

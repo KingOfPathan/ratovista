@@ -49,12 +49,15 @@ jobs:
         if: steps.published.outputs.exists == 'false'
         run: |
           set -eu
-          docker build -t "$IMAGE" --label "org.opencontainers.image.title=Ratovista" --label "org.opencontainers.image.version=$VERSION" \
+          docker build -t "$IMAGE" --label "org.opencontainers.image.title=Ratovista" --label "org.opencontainers.image.description=Self-hosted currency exchange rate board and digital signage for Android TV" --label "org.opencontainers.image.version=$VERSION" \
             --label "org.opencontainers.image.licenses=MIT" --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" .
           docker run --rm --init --network none -e TMPDIR=/tmp -v "$PWD:/src:ro" -w /src "$IMAGE" node --test
           sudo env GITHUB_ACTIONS=true "$(command -v node)" deploy/try-install.mjs "$IMAGE"    # this very image, not only the one from the tests
           docker push "$IMAGE"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2, the ZIP file the tests have just used
+        with:
+          name: windows
       - name: Release page with the install text
         run: |
           set -eu
@@ -67,7 +70,7 @@ jobs:
           # Files come along at once: a release protected by GitHub takes none afterwards. A half-made draft is made again.
           state=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2> /dev/null || echo none)
           if [ "$state" = true ]; then gh release delete "$GITHUB_REF_NAME" --yes; fi
-          [ "$state" = false ] || gh release create "$GITHUB_REF_NAME" $kind --verify-tag --title "Ratovista $VERSION" --notes-file notes.md install.yaml debian-packages.txt
+          [ "$state" = false ] || gh release create "$GITHUB_REF_NAME" $kind --verify-tag --title "Ratovista $VERSION" --notes-file notes.md install.yaml debian-packages.txt ratovista-windows.zip
       - name: Move stable to the newest version
         # TrueNAS compares the image behind "stable" with the one it runs. An older version built again never moves it back.
         # Only published releases count, so a version that failed does not stand in the way. A failed question stops here, loudly.

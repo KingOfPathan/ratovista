@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>BRAND_NAME</title><link rel="icon" href="/brand/icon">
-<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/shared/render.css"><link rel="stylesheet" href="/web/admin.css"></head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/shared/render.css"><link rel="stylesheet" href="/web/admin.css"></head>
 <body>
 <div role="main" id="login-page" hidden><form id="login"><h1 class="brand">BRAND_MARK</h1><p id="login-help"></p>
 <label id="code-field">First-start code<input id="code" autocomplete="off" autocapitalize="characters"></label>
@@ -11,16 +11,16 @@
 <details id="move"><summary>Restore a backup instead</summary><label>Backup file<input id="move-file" type="file" accept=".backup"><small>Type the first-start code above. Your old password stays.</small></label><button id="move-go" type="button">Restore everything</button></details></form></div>
 
 <div id="app" hidden>
-<nav id="side" aria-label="Pages"><strong class="brand">BRAND_MARK</strong><div id="views"></div>
+<nav id="side" aria-label="Pages"><strong class="brand">BRAND_MARK</strong><button id="menu" type="button" aria-controls="views" aria-expanded="false"></button><div id="views"></div>
 <div class="foot-links"><a href="/tv" target="_blank" id="open-tv">Open TV page</a><button id="logout" type="button">Log out</button></div></nav>
 <div id="work">
 <header><h1 id="title"></h1><p id="tv" aria-live="polite"></p></header>
 <main><section>
 <div id="rates-view"><div class="bar"><div id="tabs" class="tabs"></div><span class="group"><button id="names"></button><button id="add"></button></span></div><div id="table" class="wide"></div></div>
 <div id="design-view" hidden></div><div id="schedules-view" hidden></div><div id="posters-view" hidden></div><div id="tvs-view" hidden></div><div id="brand-view" hidden></div><div id="settings-view" hidden></div><div id="audit-view" hidden></div><div id="backup-view" hidden></div></section>
-<aside><div class="card"><h2 id="preview-title">Preview</h2><iframe id="preview" title="Preview of the TV"></iframe>
-<p id="now"></p>
-<div id="confirm" hidden></div>
+<aside><div id="look" class="card"><h2 id="preview-title">Preview</h2><iframe id="preview" title="Preview of the TV"></iframe>
+<p id="now"></p></div>
+<div id="act" class="card"><div id="confirm" hidden></div>
 <button id="publish" class="main"></button><p id="hint"></p><p id="msg" role="status"></p></div>
 <div id="rates-side" class="card"><h2>Published before</h2><ul id="history"></ul></div></aside></main>
 </div></div>

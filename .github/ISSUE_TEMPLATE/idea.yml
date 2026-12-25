@@ -1,0 +1,14 @@
+name: An idea or a question
+description: Something is missing, or a guide is not clear
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "**This page is public.** Please leave out company names and anything private."
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do or know?
+      description: Tell us about the situation in your shop, not only the button you would like to have.
+    validations:
+      required: true
