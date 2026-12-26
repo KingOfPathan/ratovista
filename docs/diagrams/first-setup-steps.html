@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>First setup: what happens where</title>
+<style>
+body { margin: 2rem; background: #F4F1E8; color: #0B3B4A; font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { width: 100%; min-width: 960px; max-width: 960px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<h1>First setup: what happens where</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 960 408" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="first-setup-steps-title first-setup-steps-desc">
+<title id="first-setup-steps-title">First setup: what happens where</title>
+<desc id="first-setup-steps-desc">Steps 1 to 5 are done in the portal, step 6 goes from the TV to the portal and back, and the backup of step 7 is kept on another device.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#41606B"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9A5200"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#F4F1E8"/>
+<line x1="24" y1="152" x2="936" y2="152" stroke="#B9C2BF" stroke-width="1"/>
+<line x1="24" y1="280" x2="936" y2="280" stroke="#B9C2BF" stroke-width="1"/>
+<text x="40" y="40" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#41606B" text-anchor="start">IN THE PORTAL</text>
+<text x="40" y="176" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#41606B" text-anchor="start">AT THE TV</text>
+<text x="40" y="304" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#41606B" text-anchor="start">ON ANOTHER DEVICE</text>
+<path d="M160 96 H190" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M312 96 H342" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M464 96 H494" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M616 96 H646" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M708 128 V190" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M768 224 H776 Q784 224 784 216 V104 Q784 96 792 96 H798" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M860 128 V190" fill="none" stroke="#9A5200" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+<path d="M860 256 V318" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="40" y="64" width="120" height="64" rx="6" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="100.0" y="101.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">1 Password</text>
+<rect x="192" y="64" width="120" height="64" rx="6" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="252.0" y="91.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">2 Company,</text><text x="252.0" y="111.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">languages</text>
+<rect x="344" y="64" width="120" height="64" rx="6" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="404.0" y="101.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">3 Currencies</text>
+<rect x="496" y="64" width="120" height="64" rx="6" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="556.0" y="91.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">4 Publish</text><text x="556.0" y="111.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">the rates</text>
+<rect x="648" y="64" width="120" height="64" rx="6" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5" stroke-dasharray="5,4"/><text x="708.0" y="93.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">5 Look</text><text x="708.0" y="110.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#41606B" text-anchor="middle">can wait</text>
+<rect x="800" y="64" width="120" height="64" rx="6" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="860.0" y="91.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">6 Type the</text><text x="860.0" y="111.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">code</text>
+<rect x="648" y="192" width="120" height="64" rx="6" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="708.0" y="219.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">6 Install the</text><text x="708.0" y="239.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">app</text>
+<rect x="800" y="192" width="120" height="64" rx="6" fill="#FBE9CF" stroke="#9A5200" stroke-width="1.5"/><text x="860.0" y="219.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">Rates</text><text x="860.0" y="239.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">appear</text>
+<rect x="800" y="320" width="120" height="64" rx="6" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="860.0" y="347.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">7 Keep a</text><text x="860.0" y="367.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">backup</text>
+</svg>
+</div>
+</body>
+</html>

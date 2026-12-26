@@ -50,6 +50,6 @@ try {
   assert.doesNotMatch(said, /Your code/);
 
   step('licences are there');
-  for (const f of ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'PRIVACY.md', 'licenses/node.txt', 'web/flags/LICENSE']) assert.ok(existsSync(join(dir, 'app', f)), f);
+  for (const f of ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'PRIVACY.md', 'licenses/node.txt', 'web/flags/LICENSE', 'docs/daily-use.md']) assert.ok(existsSync(join(dir, 'app', f)), f);
   console.log('Unpacked, started, updated and started again.');
 } catch (e) { console.log(said); throw e; } finally { await stop(); rmSync(home, { recursive: true, force: true, maxRetries: 20 }); }

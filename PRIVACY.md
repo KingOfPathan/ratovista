@@ -1,6 +1,6 @@
 # Privacy
 
-As of 2026-12-25, version 0.4.1. This describes what the program does. It is not legal advice.
+As of 2026-12-26, version 0.6.0. This describes what the program does. It is not legal advice.
 
 **In short:** Ratovista runs on your own server. It has no account with us, no tracking, no advertising and no usage statistics. We, the authors, receive nothing from your installation and cannot see it.
 
@@ -29,6 +29,7 @@ One keeps you logged in, one tells the server which TV is asking. Both are neede
 
 - To your TVs: what they show, the TV app and its updates.
 - To you: backups, reports and Excel files, only when you download them. **A backup is not encrypted** and holds the password hash and the signing key.
+- To you: the report of the **Test** page, only when you save it. It holds no rates, names, network addresses or passwords. It does hold the versions of the app and the system, the kind of browser, the size of the window, and how many entries and TVs there are.
 - To us: nothing.
 
 The connection inside your network is not encrypted, see [SECURITY.md](SECURITY.md).

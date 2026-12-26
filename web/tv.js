@@ -99,6 +99,7 @@ function connect() {
   source.addEventListener('alive', () => { heard = Date.now(); });
   // The app takes this as the order to fetch and install its new version.
   source.addEventListener('update', () => { if (inApp) location.href = 'ratovista://update'; });
+  source.addEventListener('test', tell); // the Test page asks what is on the screen now
   source.addEventListener('identify', e => {
     const box = document.createElement('div'); box.id = 'identify'; box.textContent = JSON.parse(e.data);
     document.body.appendChild(box); setTimeout(() => box.remove(), 8000);

@@ -1,6 +1,6 @@
 # Rules for publishing Ratovista
 
-What we keep to when something goes to GitHub, and what to check before each release. Sources read on 2026-12-25. **Read them again before each public release**, they change. This is a working list, not legal advice.
+What we keep to when something goes to GitHub, and what to check before each release. Sources read on 2026-12-25, GitHub's own unchanged on 2026-12-26. **Read them again before each public release**, they change. This is a working list, not legal advice.
 
 ## Where our declarations are
 

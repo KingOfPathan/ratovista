@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What the TV app does without the server</title>
+<style>
+body { margin: 2rem; background: #F4F1E8; color: #0B3B4A; font-family: system-ui, 'Segoe UI', Roboto, Arial, sans-serif; }
+.diagram-container { width: 100%; overflow-x: auto; }
+svg { width: 100%; min-width: 904px; max-width: 904px; display: block; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<h1>What the TV app does without the server</h1>
+<div class="diagram-container">
+<svg viewBox="0 0 904 424" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tv-states-title tv-states-desc">
+<title id="tv-states-title">What the TV app does without the server</title>
+<desc id="tv-states-desc">The TV app waits to be added, is connected, or goes on alone from its last copies until the server answers again.</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#41606B"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9A5200"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#F4F1E8"/>
+<path d="M256 104 H630" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M632 144 H258" fill="none" stroke="#41606B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M696 172 V302" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M808 304 V174" fill="none" stroke="#9A5200" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+<path d="M632 324 H200 Q192 324 192 316 V174" fill="none" stroke="#41606B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<path d="M96 366 V174" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M102 372 H630" fill="none" stroke="#41606B" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="341" y="84" width="206" height="16" fill="#F4F1E8"/><text x="444" y="96" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#41606B" text-anchor="middle">Right code typed in the portal</text>
+<rect x="282" y="152" width="325" height="16" fill="#F4F1E8"/><text x="444" y="164" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#41606B" text-anchor="middle">Removed in the portal, or disconnected at the TV</text>
+<rect x="555" y="220" width="133" height="16" fill="#F4F1E8"/><text x="684" y="232" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#41606B" text-anchor="end">Connection lost, or</text>
+<rect x="541" y="236" width="147" height="16" fill="#F4F1E8"/><text x="684" y="248" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#41606B" text-anchor="end">silent for 40 seconds</text>
+<rect x="816" y="220" width="48" height="16" fill="#F4F1E8"/><text x="820" y="232" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#9A5200" text-anchor="start">Server</text>
+<rect x="816" y="236" width="54" height="16" fill="#F4F1E8"/><text x="820" y="248" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#9A5200" text-anchor="start">answers</text>
+<rect x="292" y="304" width="239" height="16" fill="#F4F1E8"/><text x="412" y="316" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#41606B" text-anchor="middle">Server answers: this TV was removed</text>
+<rect x="60" y="260" width="28" height="16" fill="#F4F1E8"/><text x="84" y="272" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#41606B" text-anchor="end">New</text>
+<rect x="207" y="352" width="318" height="16" fill="#F4F1E8"/><text x="366" y="364" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#41606B" text-anchor="middle">Start with a key, for example after a power cut</text>
+<circle cx="96" cy="372" r="6" fill="#0B3B4A"/>
+<text x="96" y="398" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="500" fill="#41606B" text-anchor="middle">App starts</text>
+<rect x="32" y="76" width="224" height="96" rx="8" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="144.0" y="121.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">Waits to be added</text><text x="144.0" y="138.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#41606B" text-anchor="middle">shows address and code</text>
+<rect x="632" y="76" width="240" height="96" rx="8" fill="#FFFFFF" stroke="#0B3B4A" stroke-width="1.5"/><text x="752.0" y="113.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">Connected</text><text x="752.0" y="130.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#41606B" text-anchor="middle">shows the latest,</text><text x="752.0" y="146.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#41606B" text-anchor="middle">reports what it shows</text>
+<rect x="632" y="304" width="240" height="96" rx="8" fill="#FBE9CF" stroke="#9A5200" stroke-width="1.5"/><text x="752.0" y="341.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#0B3B4A" text-anchor="middle">On its own</text><text x="752.0" y="358.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#41606B" text-anchor="middle">shows its last copies,</text><text x="752.0" y="374.0" font-family="system-ui, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#41606B" text-anchor="middle">tries again every 5 seconds</text>
+</svg>
+</div>
+</body>
+</html>

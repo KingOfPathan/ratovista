@@ -2,6 +2,8 @@
 
 From an empty portal to rates on the TV, in about half an hour. Do the steps in this order.
 
+![Steps 1 to 5 are done in the portal, step 6 at the TV and in the portal, and the backup of step 7 is kept on another device](images/first-setup-steps.png)
+
 ## 1. Set the password
 
 ![The first page with code and password](images/first-start.png)
@@ -44,7 +46,9 @@ Check the names in the other language. For most currencies only the English name
 1. Type the rates. A new installation has none. They are saved as a draft while you type. **The TV does not change yet.**
 2. A coloured field differs from what is on the TV.
 3. Press **Publish rates**.
-4. If something looks unusual, for example a change of more than 10 percent or a sell rate below the buy rate, the portal asks first. Look at the number again before you confirm.
+4. If something looks unusual, for example a change of more than 10 percent (the limit is in **Settings**) or a sell rate below the buy rate, the portal asks first. Look at the number again before you confirm.
+
+![A missing or invalid rate must be corrected, an unusual one must be confirmed, then the TV shows the new rates](images/publish-rates.png)
 
 **Not using remittance?** Leave that list completely empty. It is then not shown on the TV, and nothing else is needed. The same works for the other list.
 

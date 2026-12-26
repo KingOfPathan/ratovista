@@ -1,6 +1,6 @@
 # Everyday use
 
-Works in the browser of a PC, tablet or phone on the same network. Everybody uses the same address and the same password.
+Works in the browser of a PC, tablet or phone on the same network. Everybody uses the same address and the same password. All guides are also in the portal, on the **Guide** page.
 
 ## Change rates
 
@@ -59,6 +59,16 @@ It names the login, not the person, because everybody uses the same one.
 Download a backup once a month, before each update, and after larger changes. Keep it private and on another device.
 
 To bring it back, choose the file under **Bring a backup back** and type your password. Rates come back as a draft, so no old rate reaches the TV by accident. **Undo the last restore or reset** brings back designs, lists, settings and brand. Pictures added since then stay.
+
+## Test
+
+![The Test page](images/test.png)
+
+After an update, or when something seems wrong, open **Test** and press **Run the test**. Rates, designs and settings stay as they are, and the TVs go on as before. With a lot of data the portal may answer slowly for a moment.
+
+- **OK:** checked and fine. **PROBLEM:** read what it says, then see [Troubleshooting](troubleshooting.md). **NOT TESTED:** could not be checked, for example because a TV is off.
+- Then answer the questions about the TV. The server knows what the TV says, not what it looks like.
+- **Save the report** makes a text file. It holds no rates, names, network addresses or passwords, so you can add it when you ask for help. Read it first.
 
 ## Password
 

@@ -7,7 +7,7 @@ body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);bac
 svg.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 #app{display:grid;grid-template-columns:208px minmax(0,1fr);min-height:100vh}
-#side{background:var(--side);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+#side{background:var(--side);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}.brand img{display:block;max-width:100%;max-height:56px}.brand .mark{width:36px;height:36px;border-radius:8px;flex:none}#side>.brand{padding:0 10px;max-width:190px}#brand-look canvas{display:block;border:1px solid var(--line);border-radius:10px;width:320px;max-width:100%}#brand-look canvas[width='192']{width:72px}#brand-look .brand{background:var(--side);padding:14px;border-radius:var(--r);width:220px;max-width:100%}#brand-look{display:grid;gap:18px}#views{display:grid;gap:4px}
 #views button{display:flex;align-items:center;justify-content:flex-start;gap:12px;border:0;background:none;text-align:left;padding:10px 12px;min-height:44px;width:100%}
 #views button:hover{background:#d5dce6}#views button[aria-current]{background:var(--card);color:var(--act);font-weight:650;box-shadow:0 1px 2px #17202b22}
@@ -61,6 +61,7 @@ details{margin-bottom:14px}summary{cursor:pointer;font-weight:600;color:var(--ac
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 main.alone{grid-template-columns:minmax(0,1100px)}main.alone aside{display:none}.good{color:var(--good);font-weight:600}.seal{font-family:Consolas,monospace;letter-spacing:.03em}.group label{margin-bottom:12px}.group>button{align-self:end;margin-bottom:12px}.bar .group>button{margin-bottom:0}
+.checks{list-style:none;padding:0;margin:14px 0 0}.checks li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.checks strong{font-size:.85em;color:var(--soft)}.checks .ok strong{color:var(--good)}.checks .fail strong{color:var(--bad)}.questions label{display:grid;grid-template-columns:1fr 130px;gap:16px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 #log>tbody>tr>td{vertical-align:top;padding:10px 8px}#log .when{white-space:nowrap}#log details{margin:4px 0 0}#log summary{padding:2px 0;font-size:13.5px}.changes td{font-size:13.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#seal{width:240px}#then h3{margin-top:16px}#move{margin-top:18px}
 #tv-app{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}#tv-app h3{margin-top:18px}#tv-app ol{margin:0 0 12px;padding-left:20px}#tv-app li{margin-bottom:4px}.button{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border:1px solid var(--edge);border-radius:var(--r);background:#fff;color:var(--ink);text-decoration:none}.button:hover{background:#f0f3f7}
 
@@ -70,6 +71,8 @@ input,select{min-width:0;max-width:100%}
 
 /* The place in the list is also under Edit. */
 @container(max-width:720px){.rates [id^=move-]{display:none}.rates .tools button{margin:0}}
+#guide-list{margin-bottom:16px}#guide-text{padding:28px 32px;font-size:16px;line-height:1.6}#guide-text :is(h2,h3,h4){scroll-margin-top:76px;outline:0}#guide-text h2{font-size:24px}#guide-text h3{font-size:19px;margin:30px 0 8px}#guide-text h4{font-size:16px;margin:22px 0 6px}#guide-text :is(ol,ul){margin:0 0 14px;padding-left:26px;max-width:70ch}#guide-text li{margin-bottom:5px}#guide-text li:has(input){list-style:none;margin-left:-22px}#guide-text li label{display:flex;gap:10px;align-items:baseline;font-weight:400}
+#guide-text img{display:inline-block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r);margin:4px 0}#guide-text pre{overflow-x:auto;background:var(--page);border-radius:var(--r);padding:12px 14px}#guide-text code{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}#guide-text pre code{overflow-wrap:normal}#guide-text :not(pre)>code{background:var(--page);border-radius:4px;padding:1px 5px}#guide-text table{margin-bottom:16px}#guide-text td{vertical-align:top}
 @media(max-width:1400px){main{grid-template-columns:minmax(0,1fr) 360px}}
 @media(max-width:1180px){
 #app{grid-template-columns:92px minmax(0,1fr)}#side{padding:12px 6px;gap:12px;height:100dvh;overflow-y:auto}
@@ -95,7 +98,7 @@ html{scroll-padding-top:70px}
 #views,.foot-links{flex:1 0 100%}#menu[aria-expanded=false]~*{display:none}
 #views{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:10px 0 6px}#views button{flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px;font-size:16px}
 .foot-links{display:flex;justify-content:space-between;align-items:center;margin:0;padding:8px 0 4px;border-top:1px solid #c6ced9;font-size:15px}.foot-links button{font-size:15px}
-header{padding:14px 14px 0}main{padding:12px 14px 0}.card,#rates-view,#tvs-view,#settings-view{padding:14px}
+#guide-list{display:grid;grid-template-columns:1fr 1fr}#guide-text{padding:16px}header{padding:14px 14px 0}main{padding:12px 14px 0}.card,#rates-view,#tvs-view,#settings-view{padding:14px}.checks li,.questions label{grid-template-columns:1fr;gap:4px}
 #look{display:block}#look #now{margin-top:10px}#look iframe{max-width:100%}
 main:not([data-view=rates],[data-view=tvs]) #look{top:58px;padding:8px;margin:0 -14px;border-width:0 0 1px;border-radius:0}main:not([data-view=rates],[data-view=tvs]) #look :is(h2,#now){display:none}main:not([data-view=rates],[data-view=tvs]) #look iframe{width:min(100%,calc(26vh*16/9));margin:auto}
 #act{margin:auto -14px 0;padding-inline:14px}

@@ -4,32 +4,28 @@ For people who want to know how it works, run it differently or change it.
 
 ## In short
 
-- One Node.js program without any other package, about 3,000 lines with its pages, and no build step.
+- One Node.js program without any other package, about 3,500 lines with its pages, and no build step.
 - One SQLite database file, through `node:sqlite`.
 - Pages in plain HTML, CSS and JavaScript modules.
 - A small Android TV app in Java around the system's web view.
 - Browser and TV use the same code to draw a screen, so the preview matches.
 
-```mermaid
-flowchart LR
-  B["Browser: PC, tablet, phone"] -- "HTTP 8090" --> S["Ratovista server"]
-  S --- D[("Data folder: app.db")]
-  S -- "HTTP 8099, once, to add the TV" --> T["TV app"]
-  T -- "HTTP 8090, live connection" --> S
-```
+![The portal publishes to the server, the server checks, saves and logs, then pushes to the TV page. The TV keeps copies for when the server is off](images/app.png)
+
+The TV opens the live connection and holds it. Only for adding a TV does the server call the TV.
 
 ## Folders
 
 | Folder | Contents |
 |---|---|
-| `server/` | The server. `index.js` answers requests, `db.js` is the only file that speaks SQL, `apk.js` brands and signs the TV app |
+| `server/` | The server. `index.js` answers requests, `db.js` is the only file that speaks SQL, `apk.js` brands and signs the TV app, `selftest.js` is behind the **Test** page |
 | `shared/` | Used by server, portal and TV: drawing, checks, schedule, languages |
 | `web/` | Pages of the portal and the TV, flags, and the unsigned TV app in `web/app` |
 | `android/` | Source of the TV app and its build script |
 | `deploy/` | Install text, Windows files, and the tests that really install both |
 | `test/` | Tests with Node's own test runner |
 | `brand/` | Name and logo |
-| `docs/` | These guides |
+| `docs/` | These guides, with the sources of their diagrams in `docs/diagrams`. The **Guide** page of the portal shows the same files |
 
 ## Settings of the server
 
@@ -64,17 +60,25 @@ The program itself makes no connection to the internet. There is no HTTPS. Reque
 
 ## How a TV is added
 
+![The TV shows a code, the server sends code and key to the TV once, then the TV connects to the server and gets the rates](images/add-a-tv.png)
+
 1. The app shows its address and a random code of six digits, and waits on port 8099.
 2. The portal sends code, a random key and its own port to `POST /pair` on the TV. Five wrong codes make a new one, and each costs a second.
 3. The TV keeps the key and connects to the address the call came from. The server stores only the SHA-256 of the key.
 4. The TV holds `GET /api/live` open (server-sent events). Each publication arrives there, and the TV reports what it shows.
 5. The TV keeps the last pages, flags and rates, and goes on without the server.
 
+## When the server is away
+
+![The TV app waits to be added, is connected, or goes on alone with its last copies until the server answers](images/tv-states.png)
+
+The server sends a sign of life every 15 seconds. After 40 seconds without one, the TV looks for the server again. A TV that was removed goes back to showing a code as soon as it reaches the server.
+
 ## Security
 
 - Password: scrypt with a random salt. Five wrong tries lock an address for 5 minutes.
 - Login: a random token in a cookie (`HttpOnly`, `SameSite=Strict`, 7 days), stored only as SHA-256.
-- Changes are accepted only as JSON, which other websites cannot send without permission.
+- Changes are accepted only as JSON, and a backup only as a file with its own content type. Other websites can send neither without permission.
 - A content security policy allows scripts from the server only.
 - In the container: user 568, no capabilities, read-only except for the data folder.
 - Known limits are in [SECURITY.md](../SECURITY.md).
@@ -100,6 +104,8 @@ It has no access to camera, microphone, contacts, place or storage.
 ```
 npm test
 ```
+
+The **Test** page checks a running installation. It asks each connected TV what is on its screen, and waits up to 10 seconds for the answer. A backup over 1 GB counts as a problem, because it could not be restored.
 
 GitHub runs the same tests for every change, inside the image and on Windows. It also installs, restarts, deletes, reinstalls and restores with real Docker, and unpacks, starts and updates the Windows ZIP file. How a version gets out is in [PUBLISHING.md](../PUBLISHING.md).
 

@@ -122,6 +122,10 @@ export function openStore(file) {
       }
       return sealed.size ? out(false, [...sealed.values()][0][1]) : out(count > 0, null);
     },
+    health: () => {
+      const structure = db.prepare('PRAGMA user_version').get().user_version;
+      return { structure, ok: structure === MIGRATIONS.length && db.prepare('PRAGMA integrity_check').get().integrity_check === 'ok' && !db.prepare('PRAGMA foreign_key_check').all().length };
+    },
     sealed: hash => db.prepare('SELECT id, at FROM audit WHERE substr(hash, 1, ?) = ?').get(hash.length, hash) ?? null,
     // What was published at a moment, and what each TV had said by then.
     at: when => {

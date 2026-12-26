@@ -5,3 +5,6 @@
 !server
 !shared
 !web
+!docs
+docs/diagrams
+docs/images/social-preview.png

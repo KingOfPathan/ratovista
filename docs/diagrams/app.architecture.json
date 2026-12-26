@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Ratovista: from typed rates to the TV",
+    "locale": "en",
+    "output": "ratovista-app.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal",
+      "sublabel": "Browser on PC, tablet, phone",
+      "explanation": "web/admin.html and web/admin.js. The preview draws with the same shared code as the TV."
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Ratovista server",
+      "sublabel": "Node.js, port 8090",
+      "explanation": "server/index.js answers every request. Rates, designs, settings and the log need the login. Page files, guides, logo and TV app are open to the network, a TV uses its own key."
+    },
+    {
+      "id": "checks",
+      "type": "backend",
+      "label": "Rate checks",
+      "sublabel": "Errors stop, warnings ask",
+      "explanation": "shared/checks.js. An error stops publishing. A warning must be confirmed by the person who saw it."
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "app.db",
+      "sublabel": "Drafts, publications, log",
+      "explanation": "SQLite through server/db.js, the only file that speaks SQL. Triggers refuse to change or delete publications and log entries."
+    },
+    {
+      "id": "maker",
+      "type": "backend",
+      "label": "TV app maker",
+      "sublabel": "Adds brand and signature",
+      "explanation": "server/apk.js writes name, logo and inner name into the packaged app and signs it with the key kept in app.db."
+    },
+    {
+      "id": "tvapp",
+      "type": "frontend",
+      "label": "TV app",
+      "sublabel": "Android, pairing on port 8099",
+      "explanation": "MainActivity.java and PairServer.java. Port 8099 is open only while the TV shows a code."
+    },
+    {
+      "id": "tvpage",
+      "type": "frontend",
+      "label": "TV page",
+      "sublabel": "Draws the board, turns screens",
+      "explanation": "web/tv.js inside the web view of the TV app. It loads every picture before it changes the board."
+    },
+    {
+      "id": "copies",
+      "type": "database",
+      "label": "Copies on the TV",
+      "sublabel": "Pages, flags, last rates",
+      "explanation": "Files.java keeps pages and pictures, the web view's local storage keeps the last content."
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Server computer",
+      "wraps": [
+        "server",
+        "checks",
+        "db",
+        "maker"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "TV device",
+      "wraps": [
+        "tvapp",
+        "tvpage",
+        "copies"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "publish",
+      "from": "portal",
+      "to": "server",
+      "label": "Publish rates",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ask",
+      "from": "server",
+      "to": "portal",
+      "label": "Warnings to confirm",
+      "variant": "dashed"
+    },
+    {
+      "id": "check",
+      "from": "server",
+      "to": "checks",
+      "label": "Check first"
+    },
+    {
+      "id": "save",
+      "from": "server",
+      "to": "db",
+      "label": "Save and log in one step",
+      "variant": "emphasis"
+    },
+    {
+      "id": "push",
+      "from": "server",
+      "to": "tvpage",
+      "label": "Push new content",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pair",
+      "from": "server",
+      "to": "tvapp",
+      "label": "Code and key, once",
+      "variant": "security"
+    },
+    {
+      "id": "make",
+      "from": "server",
+      "to": "maker",
+      "label": "Brand changed"
+    },
+    {
+      "id": "install",
+      "from": "maker",
+      "to": "tvapp",
+      "label": "Signed app",
+      "variant": "dashed"
+    },
+    {
+      "id": "host",
+      "from": "tvapp",
+      "to": "tvpage",
+      "label": "Opens page"
+    },
+    {
+      "id": "keep",
+      "from": "tvpage",
+      "to": "copies",
+      "label": "Keep last content"
+    },
+    {
+      "id": "offline",
+      "from": "copies",
+      "to": "tvpage",
+      "label": "If server is off",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Who connects to whom",
+      "items": [
+        "The TV opens the live connection to the server and holds it.",
+        "Only for pairing does the server call the TV."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "If the server is off",
+      "items": [
+        "The TV goes on from its own copies and tries again every 5 seconds."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "If a rate looks wrong",
+      "items": [
+        "An error stops publishing, a warning needs a yes. Until then the TV does not change."
+      ]
+    }
+  ]
+}

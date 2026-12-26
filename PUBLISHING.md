@@ -78,3 +78,6 @@ GitHub does the rest: it tests again, builds the image, installs it once more, a
 |---|---|---|---|
 | 0.4.0 | 2026-12-25 | 92 | Windows double-click by a person (4), real phone or tablet (4). The NAS ran an earlier version |
 | 0.4.1 | 2026-12-25 | 77 | The same, and use on a NAS (15), because 0.4.0 came out only hours before. **Below the bar.** The owner decided to release it anyway, because it repairs a fault every new user meets on the first day |
+| 0.6.0 | 2026-12-26 | 67 | Use on a NAS (15), because the NAS still ran an older version. TV app 0.2.2 on a real TV (10), there is only a record of 0.2.1. Windows double-click by a person (4), real phone or tablet (4). **Below both bars.** The owner decided to release it anyway: it brings the Test page, which can show from a real installation what is missing here. 0.5.0 was in the private project only |
+
+The TV points of 0.4.0 and 0.4.1 were given without a record of app 0.2.2 on a real TV. Counted as strictly as 0.6.0, both had 10 points less.

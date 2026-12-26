@@ -2,6 +2,8 @@
 
 First look at three things: is the server running, are all devices on the same network, and what does the **TVs** page say?
 
+If the portal opens, the **Test** page checks the server and every connected TV for you.
+
 ## The portal does not open
 
 | Cause | What to do |

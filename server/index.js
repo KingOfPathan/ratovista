@@ -1,10 +1,10 @@
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { copyFileSync, createWriteStream, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { pipeline } from 'node:stream/promises';
-import { join, extname, sep } from 'node:path';
+import { dirname, join, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openBackup, openStore } from './db.js';
 import { csv, diff, listChanges, moment, rateChanges, scheduleChanges } from './audit.js';
@@ -18,6 +18,7 @@ import { cleanTexts, complete, hasText } from '../shared/languages.js';
 import { PALETTES, cleanDesign, cleanTheme } from '../shared/design.js';
 import { cleanSchedule, local, showing, simple, usedIn } from '../shared/schedule.js';
 import { cleanRows } from '../shared/rows.js';
+import { selfTest } from './selftest.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
@@ -49,7 +50,7 @@ function packagedApp() {
 const newer = (a, b) => { const [x, y] = [a, b].map(v => [...v.split('.').map(Number), 0].slice(0, 4)), i = x.findIndex((n, k) => n !== y[k]); return i >= 0 && x[i] > y[i]; };
 const html = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = packagedApp(), copyFile }) {
+export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = packagedApp(), copyFile, testWait = 10000, maxBackup = 1e9 }) {
   // The TV app with the brand of this portal, made anew after each change. The last part of its version counts those changes.
   let tvApp;
   const makeApp = () => {
@@ -62,6 +63,7 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
   makeApp();
   const updating = new Map(); // how far the update of a TV is, as the TV tells it
   const limiter = createLimiter();
+  const answered = new Map(); // when each TV last said what it shows
   const screens = new Map(); // open connections, each with the id of its TV, or null for a page on a PC
 
   // What is published for the look: the schedule, and a copy of each design in it. Older publications hold one design only.
@@ -430,6 +432,8 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
       log(ctx, 'audit.export', `Report${told(ctx.query)}.`);
       return { entries: store.audit(f).reverse(), check: store.verify(), settings: store.settings(), now: new Date().toISOString(), user: ctx.user, name: brandNow().name };
     },
+    // One run at a time. Whoever asks meanwhile gets the same result.
+    'POST /api/test': () => { testing ??= runTest().finally(() => { testing = null; }); return testing; },
     'POST /api/backup/reset': async (b, ctx) => {
       await confirmed(ctx, b.password);
       keepCopy();
@@ -455,6 +459,19 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
       log(ctx, 'backup.download', 'A copy of all data was downloaded.');
       await temporary(async file => { store.backup(file); download(ctx, await readFile(file), `ratovista-${local(new Date(), store.settings().timeZone).date}.backup`, 'application/octet-stream'); });
     },
+  };
+
+  // Asks each connected TV what is on its screen, and waits until all say the latest or the time is over.
+  let testing = null;
+  const runTest = async () => {
+    const start = Date.now(), asked = store.latest('rates') ? [...new Set(screens.values())].filter(Boolean) : [];
+    answered.clear();
+    for (const id of asked) for (const s of connections(id)) s.write('event: test\ndata: 1\n\n');
+    const open = () => { const { tvs, latest } = status(); return tvs.some(t => asked.includes(t.id) && t.online && !(answered.has(t.id) && t.showing?.rates === latest.rates && t.showing?.design === latest.design)); };
+    while (Date.now() - start < testWait && open()) await new Promise(r => setTimeout(r, 100));
+    const { tvs, latest } = status(), needed = ['web/flags/ae.svg', 'docs/daily-use.md'];
+    return selfTest({ store, version: VERSION, temporary, folder: copyFile ? dirname(copyFile) : tmpdir(), app: tvApp?.version, tvs, latest, asked, waited: testWait, maxBackup,
+      filesMissing: needed.filter(f => !existsSync(join(ROOT, f))), answers: new Map([...answered].map(([id, at]) => [id, at - start])) });
   };
 
   // --- Audit log and backup
@@ -484,8 +501,8 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
   // The file goes straight to disk. Its content type cannot be sent by another website without permission.
   const received = (req, work) => temporary(async file => {
     let size = 0;
-    await pipeline(req, async function* (parts) { for await (const p of parts) { size += p.length; if (size <= 1e9) yield p; } }, createWriteStream(file));
-    if (size > 1e9) throw new Refused(413, { error: 'Too large.' });
+    await pipeline(req, async function* (parts) { for await (const p of parts) { size += p.length; if (size <= maxBackup) yield p; } }, createWriteStream(file));
+    if (size > maxBackup) throw new Refused(413, { error: 'Too large.' });
     const old = openBackup(file);
     if (!old) throw new Refused(422, { error: 'This is not a complete backup of this app, or it was changed. Nothing was restored.' });
     const l = local(new Date(old.audit({ limit: 1 })[0].at), old.settings().timeZone), made = `${l.date}, ${l.time}`;
@@ -533,7 +550,7 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
       if (!Number.isInteger(b.rates) || !Number.isInteger(b.design)) throw new Refused(400, { error: 'Not valid.' });
       const old = store.tvs().find(t => t.id === ctx.tv.id)?.showing;
       store.tx(() => {
-        store.tvSeen(ctx.tv.id, { rates: b.rates, design: b.design });
+        store.tvSeen(ctx.tv.id, { rates: b.rates, design: b.design }); answered.set(ctx.tv.id, Date.now());
         if (old?.rates !== b.rates || old?.design !== b.design) store.log({ who: 'TV', address: ctx.address, action: 'tv.show', text: `"${ctx.tv.name}" shows rates no. ${b.rates} and look no. ${b.design}.`, data: { tv: ctx.tv.id, name: ctx.tv.name, rates: b.rates, design: b.design } });
       });
       return { ok: true };
@@ -607,6 +624,10 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
         if (own.name && !own[what]) throw new Refused(404, { error: 'Not found.' });
         return own.name ? send(200, own[what], 'image/png') : send(200, await readFile(join(ROOT, `web/${what}.svg`)), TYPES['.svg']);
       }
+      // The guides, for the Guide page. Public texts, so without a login like the page files. The pattern allows no way out of the folder.
+      if (req.method === 'GET' && /^\/docs\/(?:[a-z-]+\.md|images\/[a-z-]+\.png)$/.test(path)) {
+        return send(200, await readFile(join(ROOT, path)), path.endsWith('.png') ? 'image/png' : 'text/plain; charset=utf-8');
+      }
       if (req.method === 'GET' && path.startsWith('/media/')) {
         if (!ctx.tv && !ctx.user) throw new Refused(401, { error: 'Please log in.' });
         const m = store.media(path.slice(7));
@@ -658,7 +679,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // Reachable on the local network, so TVs can connect. HOST=127.0.0.1 keeps it to this PC.
     // An end without this entry shows in the log as well.
     const last = store.audit({ kind: 'system' }).find(e => e.action.startsWith('app.'));
-    store.log({ who: 'server', action: 'app.start', text: last?.action === 'app.start' ? 'App started. It was not stopped properly before.' : 'App started.' });
+    store.log({ who: 'server', action: 'app.start', text: last?.action === 'app.start' ? 'App started. It was not stopped properly before.' : 'App started.', data: { version: VERSION } });
     const stop = () => { store.log({ who: 'server', action: 'app.stop', text: 'App stopped.' }); store.close(); process.exit(); };
     for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, stop); // SIGHUP: the window was closed on Windows
     createApp(store, { setupCode, copyFile: join(dir, 'before-change.backup') }).on('error', e => {

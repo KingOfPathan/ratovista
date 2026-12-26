@@ -1,5 +1,19 @@
 # Changes
 
+## 0.6.0 (2026-12-26)
+
+- New **Test** page in the portal. The server checks its database, log, published rates, a backup, and the free space, and asks each connected TV what it shows. Rates, designs and settings stay as they are, and nothing changes on the screen of the TV.
+- It then asks what only a person can see, and saves everything as a text file. The file holds no rates, names, network addresses or passwords, and is sent nowhere by itself.
+- The audit log keeps the version number at each start of the app.
+- The TV app is the same as before, so TVs need no update.
+
+## 0.5.0 (2026-12-26)
+
+- New **Guide** page in the portal with all guides and their pictures: everyday use, first setup, connecting a TV, troubleshooting, installing and updating, and the technical description. It works without internet and always fits the installed version.
+- New diagrams in the first setup and in the technical description.
+- The menu scrolls in a very low window, so **Log out** stays in reach.
+- The TV app is the same as before, so TVs need no update.
+
 ## 0.4.1 (2026-12-25)
 
 - A list without any rate no longer stops publishing. It is left off the TV, so a shop without remittance has nothing to fill in there. A list with only some rates is still refused.

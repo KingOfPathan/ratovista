@@ -5,10 +5,10 @@ import { createApp } from '../server/index.js';
 
 export const CODE = 'TEST-CODE', PASSWORD = 'example password 1'; // for tests only
 
-export async function start(t, { login = true, tvPort, tvApp, copyFile } = {}) {
+export async function start(t, { login = true, tvPort, tvApp, copyFile, ...more } = {}) {
   const store = openStore(':memory:');
   store.saveBoards(example.boards); // a new installation has empty rates, the tests need some
-  const app = createApp(store, { setupCode: CODE, tvPort, tvApp, copyFile });
+  const app = createApp(store, { setupCode: CODE, tvPort, tvApp, copyFile, ...more });
   await new Promise(r => app.listen(0, '127.0.0.1', r));
   t.after(() => { app.closeAllConnections(); app.close(); store.close(); });
   const base = `http://127.0.0.1:${app.address().port}`;

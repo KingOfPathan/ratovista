@@ -23,7 +23,7 @@ if (!node) {
 }
 cpSync(join(node, 'node.exe'), join(app, 'node.exe'));
 cpSync(join(node, 'LICENSE'), join(app, 'app/licenses/node.txt'));
-for (const f of ['server', 'shared', 'web', 'package.json', 'LICENSE', 'PRIVACY.md', 'SECURITY.md', 'THIRD-PARTY-NOTICES.md', 'deploy/windows/start.mjs']) cpSync(join(root, f), join(app, 'app', f), { recursive: true });
+for (const f of ['server', 'shared', 'web', 'docs', 'package.json', 'LICENSE', 'PRIVACY.md', 'SECURITY.md', 'THIRD-PARTY-NOTICES.md', 'deploy/windows/start.mjs']) cpSync(join(root, f), join(app, 'app', f), { recursive: true });
 // Windows' command window needs its own line ends
 for (const f of ['Start Ratovista.cmd', 'Start with Windows.cmd', 'READ ME.txt']) writeFileSync(join(app, f), readFileSync(join(here, f), 'latin1').replace(/\r?\n/g, '\r\n'), 'latin1');
 execFileSync(tar, ['-a', '-cf', join(out, 'ratovista-windows.zip'), '-C', out, 'Ratovista']);

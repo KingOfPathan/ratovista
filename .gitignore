@@ -5,3 +5,4 @@ node_modules/
 android/out/
 media/
 releases/
+.archify/

@@ -26,7 +26,7 @@ export const inLanguage = (input, lang) => { input.lang = lang; input.dir = dire
 const ICONS = {
   rates: 'M3 5h18v14H3zM3 10h18M12 10v9M3 14.5h18', design: 'M12 3a9 9 0 0 0 0 18c1.6 0 2-1.1 1.5-2.2-.6-1.3.3-2.6 1.8-2.6H17a4 4 0 0 0 4-4C21 6.800 17 3 12 3zM7.500 11h.01M10 7.500h.01M14.500 7.500h.01M17 11h.01',
   schedules: 'M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4M8 14.500h3M13.500 14.500h3', posters: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.500 9h.01', tvs: 'M3 5h18v12H3zM8 20.500h8',
-  menu: 'M4 7h16M4 12h16M4 17h16', brand: 'M4 4h8l8 8-8 8-8-8zM8 8h.01',
+  test: 'M4 4h16v16H4zM8 12l3 3 5-6', menu: 'M4 7h16M4 12h16M4 17h16', brand: 'M4 4h8l8 8-8 8-8-8zM8 8h.01', guide: 'M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.500v14',
   settings: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4', audit: 'M6 3h9l4 4v14H6zM14.500 3v5H19M9 12h7M9 16h7', backup: 'M12 4v11M7.500 10.500L12 15l4.500-4.500M4 16v4h16v-4', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', plus: 'M12 5v14M5 12h14', remove: 'M6 6l12 12M18 6L6 18',
 };
 export function icon(name) {

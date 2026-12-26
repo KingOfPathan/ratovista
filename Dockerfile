@@ -16,12 +16,13 @@ COPY LICENSE THIRD-PARTY-NOTICES.md package.json ./
 COPY server ./server
 COPY shared ./shared
 COPY web ./web
+COPY docs ./docs
 RUN dpkg-query -W -f '${Package} ${Version} source: ${source:Package} ${source:Version}\n' > licenses/debian-packages.txt
 
 ENV NODE_ENV=production DATA_DIR=/data TMPDIR=/data
 USER 568:568
 # The build stops here if the database or the TV app is missing, so an incomplete image is never published
-RUN node -e "import('/app/server/db.js').then(d => { d.openStore(':memory:').close(); require('fs').accessSync('/app/web/app/tv.apk'); require('fs').accessSync('/app/web/flags/LICENSE'); })"
+RUN node -e "import('/app/server/db.js').then(d => { d.openStore(':memory:').close(); require('fs').accessSync('/app/web/app/tv.apk'); require('fs').accessSync('/app/web/flags/LICENSE'); require('fs').accessSync('/app/docs/daily-use.md'); })"
 
 EXPOSE 8090
 CMD ["node", "server/index.js"]

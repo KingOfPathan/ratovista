@@ -6,6 +6,8 @@ import { changeDesign, drawDesign, forOccasion, saveDesign } from './design.js';
 import { drawAudit } from './audit.js';
 import { drawBrand } from './brand.js';
 import { drawBackup, restore } from './backup.js';
+import { drawGuide } from './guide.js';
+import { drawTest } from './selftest.js';
 import { drawPosters } from './posters.js';
 import { drawSchedules } from './schedules.js';
 import { assign, local, nextChange, showing, usedIn } from '/shared/schedule.js';
@@ -13,10 +15,10 @@ import { changes, forTv, unused } from '/shared/checks.js';
 import { WATERMARK } from '/shared/design.js';
 import { drawTvs, tvSummary } from './tvs.js';
 
-const PAGES = { rates: ['Rates', 'Publish rates'], design: ['Design', 'Publish this design'], schedules: ['Schedules', 'Publish schedule'], posters: ['Posters'], tvs: ['TVs'], brand: ['Brand'], settings: ['Settings', 'Publish settings'], audit: ['Audit log'], backup: ['Backup'] };
+const PAGES = { rates: ['Rates', 'Publish rates'], design: ['Design', 'Publish this design'], schedules: ['Schedules', 'Publish schedule'], posters: ['Posters'], tvs: ['TVs'], brand: ['Brand'], settings: ['Settings', 'Publish settings'], audit: ['Audit log'], backup: ['Backup'], test: ['Test'], guide: ['Guide'] };
 const START = location.hash.slice(1), NAME = document.title;
 let plan, peek = null, poster = null, page = {};
-let state, settings, current, view = Object.hasOwn(PAGES, START) ? START : 'rates', tab = 0, ready = false, saveTimer, saving = null, edits = 0, saved = 0, wrong = new Set();
+let state, settings, current, view = Object.hasOwn(PAGES, START.split('/')[0]) ? START.split('/')[0] : 'rates', tab = 0, ready = false, saveTimer, saving = null, edits = 0, saved = 0, wrong = new Set();
 
 const word = texts => pick(texts, settings.languages[0]).text;
 const values = () => Object.fromEntries(state.boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, r.values]))]));
@@ -228,7 +230,9 @@ const VIEWS = {
   backup: () => drawBackup(state.undo),
   brand: () => { if (!$('brand-view').firstChild) drawBrand(state.brand); },
   design: () => drawDesign(designPage()),
+  guide: () => { if (!$('guide-view').firstChild) drawGuide(...START.split('/').slice(1)); },
   schedules: schedulesPage,
+  test: () => { if (!$('test-view').firstChild) drawTest(); },
   posters: () => drawPosters({ pictures: state.pictures, live: { ...state.live, design: { ...state.live.design, design: state.live.design.designs[showingNow()] } },
     look: id => { poster = id; preview('poster'); }, reload: async () => { if (await fetchState()) show('posters'); },
     asSlide: id => usePoster('extras', d => { (d.slides ??= []).unshift({ poster: id, seconds: 8 }); }, 'Added as a slide to'),
@@ -245,7 +249,7 @@ function show(name) {
   for (const p of Object.keys(PAGES)) $(`${p}-view`).hidden = p !== view;
   $('title').textContent = PAGES[view][0]; document.title = `${PAGES[view][0]}, ${NAME}`; $('rates-side').hidden = view !== 'rates'; if (view !== 'rates') $('confirm').hidden = true;
   document.querySelector('main').dataset.view = view;
-  document.querySelector('main').classList.toggle('alone', ['audit', 'backup', 'brand'].includes(view)); // no preview there
+  document.querySelector('main').classList.toggle('alone', ['audit', 'backup', 'brand', 'test', 'guide'].includes(view)); // no preview there
   $('publish').hidden = !PAGES[view][1]; $('publish').textContent = PAGES[view][1] ?? '';
   history.replaceState(null, '', `#${view}`);
   VIEWS[view]?.();

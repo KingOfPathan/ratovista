@@ -57,6 +57,7 @@ try {
   await ask('/api/rates/publish', { body: { values: Object.fromEntries(state.boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, Object.fromEntries(b.columns.map(c => [c.key, '1.5']))]))])), confirmed: true } });
   const number = await ratesNumber();
   assert.ok(number);
+  assert.match((await ask('/docs/daily-use.md')).toString(), /^# Everyday use/, 'the guides are in the image');
   assert.equal((await ask('/app.apk')).subarray(0, 2).toString(), 'PK', 'the TV app, made and signed by this portal');
   await until('TrueNAS to see it as healthy', () => docker('inspect', '-f', '{{.State.Health.Status}}', 'ratovista').trim() === 'healthy');
 
@@ -80,6 +81,9 @@ try {
   await up();
   assert.equal(await ratesNumber(), number);
   assert.equal((await ask('/api/audit/check')).ok, true);
+  const tested = await ask('/api/test', { body: {} });
+  assert.deepEqual(tested.checks.filter(c => c.result === 'fail'), [], 'the Test page finds no problem');
+  assert.match(tested.system.System, /in Docker/);
 
   step('empty folder: everything comes back from the backup');
   app('down', '--remove-orphans', '-v');

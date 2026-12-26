@@ -11,6 +11,8 @@
 - **Your own Android TV app:** the portal puts your name and logo on it and updates it.
 - **Keeps going:** if the server is off, the TV goes on showing the last rates.
 - **On record:** an audit log keeps what was published and changed, by which login and when.
+- **Guides inside:** step by step with pictures, on the **Guide** page of the portal.
+- **Checks itself:** the **Test** page looks at the server and every connected TV, and saves a report.
 - **Private:** no cloud, no tracking, no subscription, no account with us. Nothing is sent to the authors. See [PRIVACY.md](PRIVACY.md).
 
 > **Only for a network of trusted devices.** The connection is not encrypted. Never open the port to the internet and never use it on a guest Wi-Fi. More in [SECURITY.md](SECURITY.md).
@@ -71,8 +73,8 @@ Keep a backup on another device. It holds the key of your TV app, and without it
 ## What was tested
 
 - Automatic tests install each version with real Docker, restart it, delete it, install it again and restore a backup. They also unpack, start and update the ZIP file on Windows Server 2025.
-- The maintainer runs it on a TrueNAS NAS. The TV app ran on one Android 11 TV device.
-- **Not tried yet:** other TVs, real phones and tablets (the layout was checked in a browser at those sizes), and the first start on Windows with the warnings of a downloaded file.
+- The maintainer runs an older version on a TrueNAS NAS. The TV app ran on one Android 11 TV device, in version 0.2.1.
+- **Not tried yet:** this version on a real NAS, TV app 0.2.2 on a real TV, other TVs, real phones and tablets (the layout was checked in a browser at those sizes), and the first start on Windows with the warnings of a downloaded file.
 
 How we decide that a version is ready is in [PUBLISHING.md](PUBLISHING.md).
 
