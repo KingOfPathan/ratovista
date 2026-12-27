@@ -54,7 +54,7 @@ try {
   await ask('/api/setup', { body: { code: await newestCode(), password } });
   const state = await ask('/api/state');
   assert.equal(state.version, JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
-  await ask('/api/rates/publish', { body: { values: Object.fromEntries(state.boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, Object.fromEntries(b.columns.map(c => [c.key, '1.5']))]))])), confirmed: true } });
+  await ask('/api/rates/publish', { body: { values: Object.fromEntries(state.boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, Object.fromEntries(b.columns.map(c => [c.key, '1.5']))]))])), base: state.mark, confirmed: true } });
   const number = await ratesNumber();
   assert.ok(number);
   assert.match((await ask('/docs/daily-use.md')).toString(), /^# Everyday use/, 'the guides are in the image');

@@ -26,6 +26,12 @@ Nobody can read it, but you can remove it. Rates, designs and TVs stay.
 
 Wait 5 minutes. A restart of the server also ends it.
 
+## The Rates page shows other rates than the TV
+
+Press **Take the rates from the TV** below **Publish rates**. It fills in what is on the TV now. Before version 0.7.0, press **Fill in** beside the newest entry under **Published before**.
+
+"The rates or the app were changed since this page was opened": reload the page. Another page has newer rates, or the app was updated meanwhile.
+
 ## Rates cannot be published
 
 - "Some rates need fixing": the marked fields are empty or not a number. Use a point, not a comma, and no spaces.

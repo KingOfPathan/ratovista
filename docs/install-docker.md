@@ -20,7 +20,7 @@ docker compose -p ratovista -f install.yaml logs
 
 4. Open `http://` and the address of the computer with `:8090`, for example `http://192.168.1.10:8090`. Go on with the [first setup](first-setup.md).
 
-**Update:** download a backup in Ratovista first, then:
+**Update:** download a backup in Ratovista first, and reload every open portal page afterwards. Ratovista also saves a copy by itself before it updates, but on the same disk.
 
 ```
 docker compose -p ratovista -f install.yaml pull

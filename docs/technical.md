@@ -52,7 +52,8 @@ The program itself makes no connection to the internet. There is no HTTPS. Reque
 ## Data
 
 - `app.db` holds everything: rates, designs, pictures, log, password hash, signing key.
-- The structure is brought up to date at the start. There is no way back, so download a backup before an update.
+- The structure is brought up to date at the start. There is no way back, so the first start of another version first saves `before-update-OLD-to-NEW.backup` beside it. It is opened once to check it, and the last three are kept. If that fails, the start goes on, and the audit log and the **Test** page say so.
+- Typed rates are accepted only from a page that knows the newest ones. Each answer carries a mark of the lists and typed rates, and the page sends it back with the next change.
 - Publishing writes a full copy of what goes to the TV in one database step. Published copies and log entries cannot be changed: the database refuses it.
 - Each log entry contains the SHA-256 of the one before. Somebody with access to the file could still rebuild the whole chain, so keep a report elsewhere.
 - A backup is a complete, checked copy of the database.

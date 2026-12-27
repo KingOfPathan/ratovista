@@ -14,7 +14,7 @@ On a phone the pages are behind **Menu**, and **Publish** stays at the bottom.
 
 **Typed something wrong?** As long as you have not published, the TV is unchanged. If you have, correct it and publish again, or press **Fill in** under **Published before** to get an earlier set of rates back into the fields. Check them, then publish. A list that was empty then is emptied again.
 
-**If two people type at the same time**, the last one to publish wins. Agree on who does it.
+**If two people type at the same time**, the newer typing counts. The other page shows it by itself, or asks to be loaded again if something was typed there too. Agree on who does it.
 
 ## Change the look
 
@@ -58,6 +58,8 @@ It names the login, not the person, because everybody uses the same one.
 
 Download a backup once a month, before each update, and after larger changes. Keep it private and on another device.
 
+Before each update the server also saves one by itself. The last three are on this page under **Saved by itself before an update**. They are on the same disk as your data, so they do not help if that disk breaks.
+
 To bring it back, choose the file under **Bring a backup back** and type your password. Rates come back as a draft, so no old rate reaches the TV by accident. **Undo the last restore or reset** brings back designs, lists, settings and brand. Pictures added since then stay.
 
 ## Test
@@ -67,7 +69,7 @@ To bring it back, choose the file under **Bring a backup back** and type your pa
 After an update, or when something seems wrong, open **Test** and press **Run the test**. Rates, designs and settings stay as they are, and the TVs go on as before. With a lot of data the portal may answer slowly for a moment.
 
 - **OK:** checked and fine. **PROBLEM:** read what it says, then see [Troubleshooting](troubleshooting.md). **NOT TESTED:** could not be checked, for example because a TV is off.
-- Then answer the questions about the TV. The server knows what the TV says, not what it looks like.
+- Then answer the questions about the TV. The server knows what the TV says, not what it looks like. Under each question there is room for a comment, and at the end for an overall review.
 - **Save the report** makes a text file. It holds no rates, names, network addresses or passwords, so you can add it when you ask for help. Read it first.
 
 ## Password

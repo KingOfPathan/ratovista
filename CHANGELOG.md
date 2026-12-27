@@ -1,5 +1,14 @@
 # Changes
 
+## 0.7.0 (2026-12-27)
+
+- Repaired: a portal page that was left open, for example during an update, could put its old rates back into the Rates page. The TV was not affected. Such a page is now refused and asks to be loaded again. It can no longer publish old rates either.
+- A Rates page that is open while the rates change elsewhere shows the new ones by itself, unless something is being typed.
+- New button **Take the rates from the TV**. It fills in what is on the TV now, so nothing has to be typed again.
+- The server saves a backup by itself before each update, starting with the update to this version, and keeps the last three. They are on the **Backup** page.
+- The **Test** page has room for a comment under each question and for an overall review. Both are in the report.
+- The TV app is the same as before, so TVs need no update.
+
 ## 0.6.0 (2026-12-26)
 
 - New **Test** page in the portal. The server checks its database, log, published rates, a backup, and the free space, and asks each connected TV what it shows. Rates, designs and settings stay as they are, and nothing changes on the screen of the TV.

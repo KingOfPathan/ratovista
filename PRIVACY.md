@@ -1,6 +1,6 @@
 # Privacy
 
-As of 2026-12-26, version 0.6.0. This describes what the program does. It is not legal advice.
+As of 2026-12-27, version 0.7.0. This describes what the program does. It is not legal advice.
 
 **In short:** Ratovista runs on your own server. It has no account with us, no tracking, no advertising and no usage statistics. We, the authors, receive nothing from your installation and cannot see it.
 
@@ -19,6 +19,8 @@ Everything is in the data folder on your server. On Windows that is `%LOCALAPPDA
 
 Before a restore, a reset or an undo, the server also saves one copy of its data as `before-change.backup` in the same folder, so that the step can be undone. It holds the same things as a backup, also what you deleted or changed since, and stays until the next such step replaces it. Delete the file on the server if you want it gone.
 
+Before an update the server saves a backup as `before-update-OLD-to-NEW.backup` in the same folder. It keeps the last three. They too hold what you deleted since, and you can delete the files on the server.
+
 The TV keeps a copy of the last screens, so that it can go on without the server. A browser in which you open **Open TV page** does the same, until you delete the website data of that browser.
 
 ## Cookies
@@ -29,7 +31,7 @@ One keeps you logged in, one tells the server which TV is asking. Both are neede
 
 - To your TVs: what they show, the TV app and its updates.
 - To you: backups, reports and Excel files, only when you download them. **A backup is not encrypted** and holds the password hash and the signing key.
-- To you: the report of the **Test** page, only when you save it. It holds no rates, names, network addresses or passwords. It does hold the versions of the app and the system, the kind of browser, the size of the window, and how many entries and TVs there are.
+- To you: the report of the **Test** page, only when you save it. The app puts no rates, names, network addresses or passwords in it. Your comments are in it as you typed them. It does hold the versions of the app and the system, the kind of browser, the size of the window, and how many entries and TVs there are.
 - To us: nothing.
 
 The connection inside your network is not encrypted, see [SECURITY.md](SECURITY.md).

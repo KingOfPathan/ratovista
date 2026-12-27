@@ -66,15 +66,15 @@ All names and rates in the pictures are made up.
 
 ## Update and backup
 
-Download a backup in Ratovista first. Without one there is no way back to an older version. Then follow the update part of the guide for [TrueNAS](docs/install-truenas.md#update), [Windows](docs/install-windows.md#update) or [Docker](docs/install-docker.md).
+Download a backup in Ratovista first. The server also saves one by itself before it updates, but on the same disk. Then follow the update part of the guide for [TrueNAS](docs/install-truenas.md#update), [Windows](docs/install-windows.md#update) or [Docker](docs/install-docker.md).
 
 Keep a backup on another device. It holds the key of your TV app, and without it the TVs refuse updates and the app has to be installed again.
 
 ## What was tested
 
 - Automatic tests install each version with real Docker, restart it, delete it, install it again and restore a backup. They also unpack, start and update the ZIP file on Windows Server 2025.
-- The maintainer runs an older version on a TrueNAS NAS. The TV app ran on one Android 11 TV device, in version 0.2.1.
-- **Not tried yet:** this version on a real NAS, TV app 0.2.2 on a real TV, other TVs, real phones and tablets (the layout was checked in a browser at those sizes), and the first start on Windows with the warnings of a downloaded file.
+- Version 0.6.0 was tried on a TrueNAS NAS with one real TV and TV app 0.2.2, on 2026-12-27: updating, publishing, all screens, and switching the TV off and on.
+- **Not tried yet:** this version on a real NAS, other TVs, real phones and tablets (the layout was checked in a browser at those sizes), and the first start on Windows with the warnings of a downloaded file.
 
 How we decide that a version is ready is in [PUBLISHING.md](PUBLISHING.md).
 

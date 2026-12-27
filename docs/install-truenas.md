@@ -77,14 +77,15 @@ More: [Troubleshooting](troubleshooting.md).
 
 ## Update
 
-1. In Ratovista open **Backup** and press **Download backup**. Without one there is no way back to an older version.
+1. In Ratovista open **Backup** and press **Download backup**, and keep the file on another device. Ratovista also saves a copy by itself before it updates, but on the same disk.
 2. In TrueNAS click the **name** of the app. Under **Application Info** open the three dots and choose **Update**.
 3. If the TV app has changed, the **TVs** page in Ratovista shows an **Update** button beside each TV.
 4. Open **Test** in Ratovista and press **Run the test**. It should say that no problem was found.
+5. Reload every portal page that was open during the update, also on other devices.
 
 TrueNAS looks for new versions about once a day. It always shows version 1.0.0 for apps installed this way. The real version is at the bottom of **Settings** in Ratovista.
 
-**To stay on one version**, replace `stable` in the install text with the number, for example `0.6.0`.
+**To stay on one version**, replace `stable` in the install text with the number, for example `0.7.0`.
 
 ## Remove
 

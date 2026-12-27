@@ -18,7 +18,7 @@ import { drawTvs, tvSummary } from './tvs.js';
 const PAGES = { rates: ['Rates', 'Publish rates'], design: ['Design', 'Publish this design'], schedules: ['Schedules', 'Publish schedule'], posters: ['Posters'], tvs: ['TVs'], brand: ['Brand'], settings: ['Settings', 'Publish settings'], audit: ['Audit log'], backup: ['Backup'], test: ['Test'], guide: ['Guide'] };
 const START = location.hash.slice(1), NAME = document.title;
 let plan, peek = null, poster = null, page = {};
-let state, settings, current, view = Object.hasOwn(PAGES, START.split('/')[0]) ? START.split('/')[0] : 'rates', tab = 0, ready = false, saveTimer, saving = null, edits = 0, saved = 0, wrong = new Set();
+let state, settings, current, view = Object.hasOwn(PAGES, START.split('/')[0]) ? START.split('/')[0] : 'rates', tab = 0, ready = false, saveTimer, saving = null, edits = 0, saved = 0, wrong = new Set(), loaded, publishing = null;
 
 const word = texts => pick(texts, settings.languages[0]).text;
 const values = () => Object.fromEntries(state.boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, r.values]))]));
@@ -46,6 +46,7 @@ function hint() {
   const { schedule } = state.live.design, next = nextChange(schedule, new Date(), zone()), today = local(new Date(), zone()).date;
   $('now').textContent = `By the schedule now: ${nameOf(showingNow())}.` + (next ? ` From ${next.date === today ? '' : `${new Date(next.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}, `}${next.time}: ${nameOf(next.id)}.` : '');
   $('unused').hidden = !unused(state.boards[tab]);
+  $('from-tv').hidden = view !== 'rates' || !state.boards.some(b => b.rows.some(r => { const tv = lastRow(b, r); return tv && b.columns.some(c => tv.values[c.key] !== r.values[c.key]); }));
   const changed = changes(state.boards, state.live.rates?.boards);
   $('hint').textContent = {
     rates: () => (changed ? `${changed} ${changed === 1 ? 'change is' : 'changes are'} not on the TV yet.` : 'The TV has these rates.'),
@@ -68,9 +69,10 @@ function saveDraft() {
   return saving ??= (async () => {
     try {
       while (edits !== saved) {
-        const now = edits, r = await api('/api/rates/draft', { values: values() });
+        await publishing; // it changes the mark
+        const now = edits, r = await api('/api/rates/draft', { values: values(), base: state.mark });
         if (!r.ok) { say(r.data.error, true); return false; }
-        saved = now;
+        saved = now; state.mark = r.data.mark;
       }
       return true;
     } finally { saving = null; }
@@ -137,12 +139,17 @@ function drawHistory() {
     make('span', { textContent: new Date(h.at).toLocaleString() }),
     make('span', {}, ...(i ? [] : ['On the TV ']), make('button', { textContent: 'Fill in', onclick: () => fillIn(h) })))));
 }
+// No typing meanwhile, it would be replaced.
 async function fillIn(h) {
+  $('table').inert = true;
+  try { await fillNow(h); } finally { $('table').inert = false; }
+}
+async function fillNow(h) {
   if (!await saveDraft()) return;
-  const r = await api('/api/rates/load', { id: h.id });
+  const r = await api('/api/rates/load', { id: h.id, base: state.mark });
   if (!r.ok) return say(r.data.error, true);
   await load();
-  say(`Rates from ${new Date(h.at).toLocaleString()} are filled in. Check them, then publish.` +
+  say(`${h.id === 'tv' ? 'The rates on the TV' : `Rates from ${new Date(h.at).toLocaleString()}`} are filled in. Check them, then publish.` +
     (r.data.missing.length ? ` Not in that version, so left as they were: ${r.data.missing.join(', ')}.` : ''));
 }
 const pickDesign = id => structuredClone(state.designs.find(d => d.id === id) ?? state.designs.find(d => d.id === state.onTv));
@@ -156,11 +163,11 @@ function refreshPlan(before) {
   if (!there(plan.everyday.day)) plan.everyday.day = published.everyday.day;
 }
 async function fetchState() {
-  let r;
-  // What was typed is saved first, or the answer would replace it.
-  do { if (!await saveDraft()) return false; r = await api('/api/state'); } while (r.ok && edits !== saved);
+  let r, at;
+  // What was typed is saved first, or the answer would replace it. Typed meanwhile: ask again, even if that is saved by now.
+  do { if (!await saveDraft()) return false; at = edits; r = await api('/api/state'); } while (r.ok && edits !== at);
   const before = state?.live.design.schedule;
-  if (r.ok) { state = r.data; refreshPlan(before); } else say(r.data.error, true);
+  if (r.ok) { state = r.data; loaded ??= state.version; refreshPlan(before); if (settings) drawTable(); } else say(r.data.error, true);
   return r.ok;
 }
 async function load() {
@@ -180,14 +187,15 @@ async function send(path, body) {
   const at = edits, typedOn = () => edits !== at && (say('You typed something meanwhile, so nothing was published. Look at the rates and press Publish rates again.', true), true);
   $('confirm').hidden = true; say('Publishing');
   if (!await saveDraft() || typedOn()) return; // saved first, or the last typing is lost when publishing is refused
-  const r = await api(path, body);
+  // At the question below, the mark stays the one the question was about.
+  const base = body.base ?? state.mark, r = await (publishing = api(path, { ...body, base }).then(x => { if (x.ok) state.mark = x.data.mark; return x; })); publishing = null;
   if (r.ok) { wrong.clear(); return published(); }
   if (r.data.confirm) {
     if (typedOn()) return;
     say('');
     $('confirm').replaceChildren(make('strong', { textContent: 'Please check before publishing' }),
       make('ul', {}, ...r.data.warnings.map(w => make('li', { textContent: w.message }))),
-      make('button', { textContent: 'These are correct, publish', onclick: () => send(path, { ...body, confirmed: r.data.confirm }) }),
+      make('button', { textContent: 'These are correct, publish', onclick: () => send(path, { ...body, base, confirmed: r.data.confirm }) }),
       make('button', { textContent: 'Go back', onclick: () => { $('confirm').hidden = true; } }));
     $('confirm').hidden = false; $('confirm').querySelector('button:last-child').focus();
     return;
@@ -203,10 +211,16 @@ async function send(path, body) {
 }
 async function status() {
   if ($('app').hidden) return;
-  const r = await api('/api/status');
+  const mark = state?.mark, r = await api('/api/status');
   $('tv').textContent = r.ok ? tvSummary(r.data) : 'Server not answering';
   if (r.ok) drawTvs(r.data, status);
-  if (r.ok && state) hint();
+  if (!r.ok || !state) return;
+  // Changed on another page or by an update: show that, instead of old rates. Never while something is typed or open here.
+  if (view === 'rates' && !saving && !publishing && edits === saved && state.mark === mark && !$('row').open) {
+    if (r.data.version !== loaded) return location.reload();
+    if (r.data.mark !== mark) { await load(); return say('The rates were changed on another page. These are the newest.'); }
+  }
+  hint();
 }
 const designPage = () => page = { current, designs: state.designs, live: state.live.design, live0: { ...state.live, design: { ...state.live.design, design: current.design } }, showingId: showingNow(), pictures: state.pictures, palettes: state.palettes,
   boards: state.live.rates?.boards ?? forTv(state.boards), title: b => word(b.title), languages: settings.languages, logo: state.live.design.settings.logo, preview, published,
@@ -227,7 +241,7 @@ const schedulesPage = () => drawSchedules({ plan, designs: state.designs, timeZo
   place: x => { plan.dates = assign(plan.dates, x.from, x.to, x); hint(); schedulesPage(); } });
 const VIEWS = {
   audit: () => drawAudit(zone()),
-  backup: () => drawBackup(state.undo),
+  backup: () => drawBackup(state.undo, state.saved),
   brand: () => { if (!$('brand-view').firstChild) drawBrand(state.brand); },
   design: () => drawDesign(designPage()),
   guide: () => { if (!$('guide-view').firstChild) drawGuide(...START.split('/').slice(1)); },
@@ -296,6 +310,7 @@ $('menu').append(icon('menu'), 'Menu'); $('menu').onclick = () => openMenu($('me
 addEventListener('click', e => { if (!$('side').contains(e.target)) openMenu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
 $('names').onclick = openNames;
+$('from-tv').onclick = () => { if (confirm('Replace what is typed here with the rates that are on the TV now? Nothing is published by this.')) fillIn({ ...state.live.rates, id: 'tv' }); };
 $('add').append(icon('plus'), 'Add currency'); $('add').onclick = () => openRow(-1);
 $('publish').onclick = () => ({ rates: () => send('/api/rates/publish', { values: values() }), design: () => page.publish(), schedules: publishSchedule, settings: () => $('settings').requestSubmit() })[view]();
 addEventListener('message', e => {

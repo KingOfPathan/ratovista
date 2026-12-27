@@ -25,7 +25,9 @@ export async function selfTest({ store, version, temporary, folder, app, filesMi
     // Older versions did not write their number down.
     const starts = store.audit({ kind: 'system' }).filter(e => e.action === 'app.start').reverse(), first = starts.findIndex(e => e.data.version === version);
     const older = starts.slice(0, Math.max(first, 0)), names = [...new Set(older.map(e => e.data.version ? number(e.data.version) : 'an unnamed older version'))];
-    return older.length ? ok(`The data comes from before version ${version}: ${names.join(', ')}.`) : skip('This data has only ever been used with this version.');
+    const copy = store.audit({ kind: 'system' }).find(e => e.action === 'backup.update' && e.data.version === version);
+    if (copy && !copy.data.saved) return fail('No usable backup could be saved before the update. Is the disk full? The log of the app says more.');
+    return older.length ? ok(`The data comes from before version ${version}: ${names.join(', ')}.${copy ? ' A backup was saved before the update.' : ''}`) : skip('This data has only ever been used with this version.');
   });
   await check('rates', 'Published rates', () => {
     const p = store.latest('rates');

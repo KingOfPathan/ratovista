@@ -15,6 +15,7 @@ export async function start(t, { login = true, tvPort, tvApp, copyFile, ...more 
   let cookie = '';
   const get = p => fetch(base + p, { headers: { Cookie: cookie } });
   const post = async (p, body = {}, type = 'application/json') => {
+    if (/^\/api\/rates\/(draft|publish|load)$/.test(p) && !('base' in body)) body = { ...body, base: store.mark() }; // like a page that was loaded just now
     const r = await fetch(base + p, { method: 'POST', headers: { 'Content-Type': type, Cookie: cookie }, body: JSON.stringify(body) });
     if (r.headers.has('set-cookie')) cookie = r.headers.get('set-cookie').split(';')[0];
     return r;

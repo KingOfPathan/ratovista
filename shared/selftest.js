@@ -19,11 +19,15 @@ export function browserName(agent) {
   return `${b ? `${b[0]} ${b[1][1]}` : 'unknown'}, ${s?.[0] ?? 'unknown system'}`;
 }
 
-export function reportText({ version, at, system, checks }, answers, device) {
-  const line = (mark, text) => `[${mark}] ${text}`;
-  return ['Ratovista test report', 'Holds no rates, names, network addresses or passwords.', '',
+// Every line of a comment is set in, so nothing typed there looks like a line of the report.
+const typed = (text = '', first = '') => (text.trim() ? [`    ${first}${text.trim().split(/\r\n|\r|\n/).join('\n    ')}`] : []);
+
+export function reportText({ version, at, system, checks }, answers, device, comments = {}) {
+  const line = (mark, text) => `[${mark}] ${text}`, overall = typed(comments.overall), any = Object.values(comments).some(c => c.trim());
+  return ['Ratovista test report', any ? 'The app put no rates, names, network addresses or passwords in here. Comments are as they were typed.' : 'Holds no rates, names, network addresses or passwords.', '',
     `Version: ${version}`, `Time: ${at}`, ...Object.entries(system).map(([k, v]) => `${k}: ${v}`), '',
     'CHECKED BY THE SERVER', ...checks.map(c => line(RESULTS[c.result], `${c.name}: ${c.detail}`)), '',
-    'ANSWERED BY A PERSON', ...QUESTIONS.map(([id, q]) => line(ANSWERS[answers[id]] ?? 'NOT TRIED', q)), '',
+    'ANSWERED BY A PERSON', ...QUESTIONS.flatMap(([id, q]) => [line(ANSWERS[answers[id]] ?? 'NOT TRIED', q), ...typed(comments[id], 'Comment: ')]), '',
+    ...(overall.length ? ['OVERALL', ...overall, ''] : []),
     'THIS BROWSER', `Browser: ${device.browser}`, `Window: ${device.screen}, ${device.touch ? 'touch' : 'no touch'}`, `Clock: ${device.clock} seconds apart from the server`, ''].join('\n');
 }

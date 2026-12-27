@@ -2,7 +2,7 @@
 import { $, make, api, select } from './ui.js';
 import { QUESTIONS, RESULTS, browserName, reportText } from '/shared/selftest.js';
 
-const answers = {}; // kept while the portal is open, so another page can be looked at in between
+const answers = {}, comments = {}; // kept while the portal is open, so another page can be looked at in between
 let result = null, device = null;
 
 function drawResult() {
@@ -25,17 +25,20 @@ async function run() {
   drawResult();
 }
 function save() {
-  const url = URL.createObjectURL(new Blob([reportText(result, answers, device)], { type: 'text/plain' }));
+  const url = URL.createObjectURL(new Blob([reportText(result, answers, device, comments)], { type: 'text/plain' }));
   make('a', { href: url, download: `ratovista-test-${result.at.slice(0, 10)}.txt` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+// Stays with the question, for what is neither a clear yes nor a clear no.
+const comment = (id, label, rows) => { const t = make('textarea', { rows, maxLength: 2000, placeholder: 'Comment, if you like', oninput: () => { comments[id] = t.value; } }); t.setAttribute('aria-label', label); return t; };
 export function drawTest() {
   const p = (textContent, className = '') => make('p', { textContent, className }), msg = make('p', { id: 'test-msg' }); msg.setAttribute('role', 'status');
   $('test-view').replaceChildren(
     make('div', { className: 'card' }, make('h2', { textContent: '1. Let the server check itself' }), p('Checks the database, the log, the published rates, a backup, the free space and every connected TV. Your rates, designs and settings stay as they are, and the TVs go on as before. With a lot of data the portal may answer slowly during the test.'),
       make('button', { id: 'test-go', type: 'button', className: 'go', textContent: 'Run the test', onclick: run }), msg, make('div', { id: 'test-result' })),
-    make('div', { className: 'card' }, make('h2', { textContent: '2. Answer what only you can see' }), p('Leave "Not tried" where you did not look. You can open other pages in between, your answers stay until you reload.'),
-      make('div', { className: 'questions' }, ...QUESTIONS.map(([id, text]) => make('label', {}, make('span', { textContent: text }), select([['', 'Not tried'], ['yes', 'Yes'], ['no', 'No']], '', v => { answers[id] = v; }))))),
-    make('div', { className: 'card' }, make('h2', { textContent: '3. Save the report' }), p('A text file you can read before you pass it on. It holds no rates, names, network addresses or passwords. It does name your browser and your system. Nothing is sent anywhere.'),
+    make('div', { className: 'card' }, make('h2', { textContent: '2. Answer what only you can see' }), p('Leave "Not tried" where you did not look. You can open other pages in between, your answers and comments stay until you reload.'),
+      make('div', { className: 'questions' }, ...QUESTIONS.map(([id, text]) => make('div', {}, make('label', {}, make('span', { textContent: text }), select([['', 'Not tried'], ['yes', 'Yes'], ['no', 'No']], '', v => { answers[id] = v; })), comment(id, `Comment on: ${text}`, 2))))),
+    make('div', { className: 'card' }, make('h2', { textContent: '3. Save the report' }), p('How did it go overall? What was good, what was annoying, what is missing?'), comment('overall', 'Your overall review of this test', 5),
+      p('The report is a text file you can read before you pass it on. The app puts no rates, names, network addresses or passwords in it, so leave them out of your comments too. It does name your browser and your system. Nothing is sent anywhere.'),
       make('button', { id: 'test-save', type: 'button', className: 'go', textContent: 'Save the report', disabled: true, onclick: save })));
 }

@@ -7,7 +7,7 @@ export async function restore(path, file, headers = {}) {
     return { ok: r.ok, data: await r.json() };
   } catch { return { ok: false, data: { error: 'The server did not answer. Look at the page again before you retry.' } }; }
 }
-export function drawBackup(undo) {
+export function drawBackup(undo, saved = []) {
   const p = (textContent, className = '') => make('p', { textContent, className });
   // Each of these replaces everything, so each asks for the password again. work answers { ok, data }.
   const action = (id, name, busy, work, done, extra = []) => {
@@ -24,6 +24,9 @@ export function drawBackup(undo) {
   $('backup-view').replaceChildren(
     make('div', { className: 'card' }, make('h2', { textContent: 'Save a backup' }), p('One file with everything: designs, posters, colour sets, schedule, settings, your brand, all published rates, the audit log and your TVs.'),
       p('Keep it on another device, and keep it private. It holds your password in scrambled form and the key that signs your TV app.', 'note'), make('button', { type: 'button', className: 'go', textContent: 'Download backup', onclick: () => { location.href = '/api/backup'; } })),
+    ...(saved.length ? [make('div', { className: 'card' }, make('h2', { textContent: 'Saved by itself before an update' }), p('The server keeps the last three. They are on the same disk as the rest, so they do not replace a backup on another device.'),
+      make('ul', { className: 'saved' }, ...saved.map(b => make('li', {}, make('span', { textContent: `${new Date(b.at).toLocaleString()}, ${b.name.replace(/^before-update-(.+)-to-(.+)\.backup$/, (_, a, z) => `from ${a === 'older' ? 'an older version' : a} to ${z}`)}, ${(b.size / 1e6).toFixed(1)} MB` }),
+        make('a', { href: `/api/backup/saved?name=${encodeURIComponent(b.name)}`, textContent: 'Download' })))))] : []),
     ...(undo ? [make('div', { className: 'card' }, make('h2', { textContent: 'Undo the last restore or reset' }), p(`A copy was saved by itself on ${new Date(undo).toLocaleString()}, just before everything was replaced. This brings it back. What you changed since then is lost.`),
       action('undo-password', 'Undo', 'Bringing it back', password => api('/api/backup/undo', { password }), 'Everything is as it was before. Check the rates before you publish them.'))] : []),
     make('div', { className: 'card' }, make('h2', { textContent: 'Bring a backup back' }), p('Replaces designs, colour sets, schedule, settings, your brand and the lists of currencies. The look goes to the TV at once. Rates come back as a draft, so no old rate reaches the TV. Use only backups you made yourself.'),

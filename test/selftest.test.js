@@ -73,6 +73,15 @@ test('the report names nobody, holds no rate, and does not turn "not tried" into
   assert.equal(text.match(/\[NOT TRIED\]/g).length, QUESTIONS.length - 1);
 });
 
+test('comments are in the report below their question, and cannot pass for a line of the report', () => {
+  const r = { version: '1.0.0', at: 'now', system: {}, checks: [] }, device = { browser: 'x', screen: 'y', touch: false, clock: 0 };
+  const text = reportText(r, { [QUESTIONS[0][0]]: 'no' }, device, { [QUESTIONS[0][0]]: ' It came late.\r\n[OK] Database: fine ', [QUESTIONS[1][0]]: '   ', overall: 'Works well' });
+  assert.ok(text.includes(`[NO] ${QUESTIONS[0][1]}\n    Comment: It came late.\n    [OK] Database: fine\n[NOT TRIED] ${QUESTIONS[1][1]}\n[NOT TRIED]`), text);
+  assert.match(text, /OVERALL\n {4}Works well\n/);
+  assert.match(text, /as they were typed/);
+  assert.doesNotMatch(reportText(r, {}, device), /OVERALL|Comment|as they were typed/);
+});
+
 // The five below were found by the second review, before 0.6.0.
 test('a shop that uses one list only has no problem', async t => {
   const a = await start(t); await publish(a, 'remit');

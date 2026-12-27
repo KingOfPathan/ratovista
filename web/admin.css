@@ -27,7 +27,7 @@ button:hover{background:#f0f3f7}button:active{background:#e2e7ee}button:disabled
 .swatch{display:inline-flex;border:1px solid var(--edge);border-radius:5px;overflow:hidden;flex:none}.swatch i{width:14px;height:22px}
 
 label{display:block;font-weight:600;font-size:13.5px;margin-bottom:14px}label small{display:block;font-weight:400;color:var(--soft);margin-top:3px}
-input,select{font:inherit;font-size:15px;color:inherit;border:1px solid var(--edge);border-radius:var(--r);background:#fff;padding:7px 10px;min-height:40px;caret-color:var(--act)}
+input,select,textarea{font:inherit;font-size:15px;color:inherit;border:1px solid var(--edge);border-radius:var(--r);background:#fff;padding:7px 10px;min-height:40px;caret-color:var(--act)}
 label input,label select{display:block;width:100%;font-weight:400;margin-top:4px}input:hover,select:hover{border-color:var(--soft)}input::placeholder{color:#667385}
 input[type=color]{padding:3px}input[type=range]{padding:0;border:0;min-height:28px}input[type=checkbox]{width:19px;height:19px;min-height:0;margin:0;flex:none}
 output{font-weight:400;color:var(--soft)}.tick{display:flex;gap:10px;align-items:center;min-height:32px;font-weight:500;font-size:15px}
@@ -61,7 +61,7 @@ details{margin-bottom:14px}summary{cursor:pointer;font-weight:600;color:var(--ac
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 main.alone{grid-template-columns:minmax(0,1100px)}main.alone aside{display:none}.good{color:var(--good);font-weight:600}.seal{font-family:Consolas,monospace;letter-spacing:.03em}.group label{margin-bottom:12px}.group>button{align-self:end;margin-bottom:12px}.bar .group>button{margin-bottom:0}
-.checks{list-style:none;padding:0;margin:14px 0 0}.checks li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.checks strong{font-size:.85em;color:var(--soft)}.checks .ok strong{color:var(--good)}.checks .fail strong{color:var(--bad)}.questions label{display:grid;grid-template-columns:1fr 130px;gap:16px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.checks{list-style:none;padding:0;margin:14px 0 0}.checks li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.checks strong{font-size:.85em;color:var(--soft)}.checks .ok strong{color:var(--good)}.checks .fail strong{color:var(--bad)}.questions>div{padding:12px 0;border-top:1px solid var(--line)}.questions label{display:grid;grid-template-columns:1fr 130px;gap:16px;align-items:center;margin-bottom:8px}#test-view textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit}.saved{list-style:none;padding:0;margin:0}.saved li{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
 #log>tbody>tr>td{vertical-align:top;padding:10px 8px}#log .when{white-space:nowrap}#log details{margin:4px 0 0}#log summary{padding:2px 0;font-size:13.5px}.changes td{font-size:13.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#seal{width:240px}#then h3{margin-top:16px}#move{margin-top:18px}
 #tv-app{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}#tv-app h3{margin-top:18px}#tv-app ol{margin:0 0 12px;padding-left:20px}#tv-app li{margin-bottom:4px}.button{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border:1px solid var(--edge);border-radius:var(--r);background:#fff;color:var(--ink);text-decoration:none}.button:hover{background:#f0f3f7}
 

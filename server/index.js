@@ -6,7 +6,7 @@ import { networkInterfaces, tmpdir } from 'node:os';
 import { pipeline } from 'node:stream/promises';
 import { dirname, join, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openBackup, openStore } from './db.js';
+import { backupBeforeUpdate, openBackup, openStore, savedBackups } from './db.js';
 import { csv, diff, listChanges, moment, rateChanges, scheduleChanges } from './audit.js';
 import { KINDS } from '../shared/audit.js';
 import { known } from './example.js';
@@ -114,6 +114,11 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
       })) })) }));
   };
 
+  // A page left open, also one from before an update, would send back the rates it was opened with. The newer ones win.
+  const fresh = base => {
+    if (base !== store.mark()) throw new Refused(409, { error: 'The rates or the app were changed since this page was opened, so nothing was saved from here. Reload the page, then type again.' });
+  };
+
   const check = boards => {
     const last = store.latest('rates')?.payload.boards ?? [], limit = store.settings().changeLimit;
     const out = { errors: [], warnings: [], boards: [] };
@@ -147,13 +152,13 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
     const text = (last ? `${count(changes.length, 'rate')} changed.` : 'First rates.') + (yes.length ? ` ${count(yes.length, 'warning')} confirmed.` : '');
     const id = store.tx(() => { store.saveBoards(r.boards); return store.publish('rates', { boards: sent }, ctx.user, note(ctx, 'rates.publish', text, { changes, ...(yes.length && { confirmed: yes }) })); });
     push();
-    return { id };
+    return { id, mark: store.mark() };
   };
 
   const canUpdate = tv => !!tvApp && !!tv.app && newer(tvApp.version, tv.app);
   const status = () => {
     const online = new Set(screens.values());
-    return { screens: screens.size, tvs: store.tvs().map(t => ({ ...t, online: online.has(t.id), canUpdate: canUpdate(t), updating: updating.get(t.id) ?? null })),
+    return { version: VERSION, mark: store.mark(), screens: screens.size, tvs: store.tvs().map(t => ({ ...t, online: online.has(t.id), canUpdate: canUpdate(t), updating: updating.get(t.id) ?? null })),
       app: tvApp && { version: tvApp.version, name: tvApp.name, size: tvApp.data.length }, addresses: Object.values(networkInterfaces()).flat().filter(n => n.family === 'IPv4' && LOCAL.test(n.address) && !n.internal).map(n => n.address),
       latest: { rates: store.latest('rates')?.id ?? null, design: store.latest('design').id } };
   };
@@ -168,7 +173,7 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
   };
 
   const brandNow = () => { const { name = BASE_NAME, colour = '#0B3B4A', ownIcon = 0, logo, icon } = store.brand(); return { name, colour, ownIcon: !!ownIcon, logo: !!logo, own: !!icon }; };
-  const state = () => ({ version: VERSION, brand: brandNow(), undo: copyMade(), boards: store.boards(), designs: store.designs(), onTv: onTv(), pictures: store.pictures(), palettes: store.palettes(), settings: store.settings(), live: live(), catalog: CATALOG,
+  const state = () => ({ brand: brandNow(), undo: copyMade(), saved: saved(), boards: store.boards(), designs: store.designs(), onTv: onTv(), pictures: store.pictures(), palettes: store.palettes(), settings: store.settings(), live: live(), catalog: CATALOG,
     history: store.history(), ...status() });
 
   const limited = ctx => { if (!limiter.allow(ctx.address)) throw new Refused(429, { error: 'Too many wrong tries. Wait 5 minutes.' }); };
@@ -290,11 +295,13 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
       });
     },
     'POST /api/logout': (b, ctx) => { store.tx(() => { store.endSession(ctx.token); log(ctx, 'logout', 'Logged out.'); }); ctx.res.setHeader('Set-Cookie', cookie('', 0)); return { ok: true }; },
-    'POST /api/rates/draft': b => { store.saveBoards(mergeValues(b.values, true)); return { ok: true }; },
-    'POST /api/rates/publish': (b, ctx) => publishRates(mergeValues(b.values), b.confirmed, ctx),
+    'POST /api/rates/draft': b => { fresh(b.base); store.saveBoards(mergeValues(b.values, true)); return { mark: store.mark() }; },
+    'POST /api/rates/publish': (b, ctx) => { fresh(b.base); return publishRates(mergeValues(b.values), b.confirmed, ctx); },
     // Fills an older version into the draft. Rows, names and flags stay as they are today, and publishing stays a separate step.
+    // 'tv' is what is there now, which the page may not know yet.
     'POST /api/rates/load': (b, ctx) => {
-      const p = Number.isInteger(b.id) && store.publication(b.id);
+      fresh(b.base);
+      const p = b.id === 'tv' ? store.latest('rates') : Number.isInteger(b.id) && store.publication(b.id);
       if (!p || p.kind !== 'rates') throw new Refused(404, { error: 'That version was not found.' });
       const missing = [];
       const filled = store.boards().map(board => ({ ...board, rows: board.rows.map(row => {
@@ -303,7 +310,7 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
         if (!old) { missing.push(row.name); return row; }
         return { ...row, values: Object.fromEntries(board.columns.map(c => [c.key, old.values[c.key] ?? ''])) };
       }) }));
-      store.tx(() => { store.saveBoards(filled); log(ctx, 'rates.load', 'Older rates filled into the draft. Nothing was published by this.', { from: b.id, publishedAt: p.at }); });
+      store.tx(() => { store.saveBoards(filled); log(ctx, 'rates.load', 'Older rates filled into the draft. Nothing was published by this.', { from: p.id, publishedAt: p.at }); });
       return { missing };
     },
     // ponytail: the whole list is replaced, so the last of two open pages wins. Add a version number when staff logins come.
@@ -455,6 +462,14 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
       makeApp(); push();
       return { ok: true };
     },
+    // One of the copies the server made by itself before an update. Only names from its own list.
+    'GET /api/backup/saved': async (b, ctx) => {
+      const name = ctx.query.get('name');
+      if (!saved().some(x => x.name === name)) throw new Refused(404, { error: 'That backup was not found.' });
+      const data = await readFile(join(dirname(copyFile), name));
+      log(ctx, 'backup.download', `The copy ${name} was downloaded.`);
+      download(ctx, data, name, 'application/octet-stream');
+    },
     'GET /api/backup': async (b, ctx) => {
       log(ctx, 'backup.download', 'A copy of all data was downloaded.');
       await temporary(async file => { store.backup(file); download(ctx, await readFile(file), `ratovista-${local(new Date(), store.settings().timeZone).date}.backup`, 'application/octet-stream'); });
@@ -488,6 +503,7 @@ export function createApp(store, { setupCode, tvPort = TV_PORT, tvApp: base = pa
   };
   // Kept beside the database before everything is replaced. If it cannot be saved, nothing is replaced.
   const copyMade = () => { try { return statSync(copyFile).mtime.toISOString(); } catch { return null; } };
+  const saved = () => (copyFile ? savedBackups(dirname(copyFile)) : []);
   const keepCopy = () => {
     if (!copyFile) return;
     rmSync(`${copyFile}.new`, { force: true });
@@ -669,6 +685,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   // What a backup or restore left behind when the power failed. On the NAS temporary files lie in the data folder.
   for (const f of readdirSync(dir)) if (/^ratovista-[A-Za-z0-9]{6}$/.test(f)) rmSync(join(dir, f), { recursive: true, force: true });
+  // Before the update touches anything. A failed copy alone must not keep the TV dark, so the start goes on and the log and the Test page say it.
+  let copy = null, copyFailed = false;
+  if (!process.argv.includes('--reset-login')) try { copy = backupBeforeUpdate(dir, VERSION); } catch (e) { copyFailed = true; console.error('No backup could be saved before the update.', e); }
   const store = openStore(join(dir, 'app.db'));
   if (process.argv.includes('--reset-login')) {
     store.resetLogin();
@@ -679,6 +698,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // Reachable on the local network, so TVs can connect. HOST=127.0.0.1 keeps it to this PC.
     // An end without this entry shows in the log as well.
     const last = store.audit({ kind: 'system' }).find(e => e.action.startsWith('app.'));
+    if (copy || copyFailed) store.log({ who: 'server', action: 'backup.update', text: copy ? `Saved before the update as ${copy}.` : 'No usable copy could be saved before the update. Is the disk full?', data: { version: VERSION, saved: !!copy } });
     store.log({ who: 'server', action: 'app.start', text: last?.action === 'app.start' ? 'App started. It was not stopped properly before.' : 'App started.', data: { version: VERSION } });
     const stop = () => { store.log({ who: 'server', action: 'app.stop', text: 'App stopped.' }); store.close(); process.exit(); };
     for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, stop); // SIGHUP: the window was closed on Windows

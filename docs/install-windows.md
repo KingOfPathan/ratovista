@@ -38,10 +38,11 @@ If the page shows more than one address, take the one that starts like the addre
 
 ## Update
 
-1. In Ratovista open **Backup** and press **Download backup**.
+1. In Ratovista open **Backup** and press **Download backup**, and keep the file on another device. Ratovista also saves a copy by itself before it updates, but on the same disk.
 2. Close the black window.
 3. Unpack the new ZIP file to the same place and let it replace the files.
 4. Double-click **Start Ratovista**.
+5. Reload every portal page that was open during the update, also on other devices.
 
 Your data is not touched. It is in a folder of its own. To open it, press Windows+R and type `%LOCALAPPDATA%\Ratovista`.
 

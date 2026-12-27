@@ -1,5 +1,7 @@
 // All database code lives here, so the storage can be swapped (D-012).
 import { DatabaseSync } from 'node:sqlite';
+import { copyFileSync, existsSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { sha256 } from './auth.js';
 import { makeKey } from './apk.js';
 import { actionsOf } from '../shared/audit.js';
@@ -53,6 +55,44 @@ export function openBackup(file) {
   let store;
   try { store = openStore(file); if (store.verify().ok && store.latest('design')) return store; } catch { /* not ours */ }
   store?.close(); return null;
+}
+
+// Open logins stay behind.
+function copyTo(db, file) {
+  db.prepare('VACUUM INTO ?').run(file);
+  const c = new DatabaseSync(file);
+  try { c.exec('PRAGMA secure_delete = ON'); if (c.prepare("SELECT 1 FROM sqlite_master WHERE name = 'sessions'").get()) c.exec('DELETE FROM sessions'); } finally { c.close(); }
+}
+
+// Copies made by themselves before an update, the newest first.
+const SAVED = /^before-update-[\w.]+-to-[\w.]+\.backup$/, KEEP = 3;
+export const savedBackups = dir => readdirSync(dir, { withFileTypes: true }).filter(f => f.isFile() && SAVED.test(f.name)).map(({ name }) => { const s = statSync(join(dir, name)); return { name, at: s.mtime.toISOString(), size: s.size, ms: s.mtimeMs }; })
+  .sort((a, b) => b.ms - a.ms || b.name.localeCompare(a.name, 'en', { numeric: true })).map(({ ms, ...b }) => b);
+// Called before the database is opened for good, because that already changes its structure. Returns the name of the copy, or null if this is no update.
+export function backupBeforeUpdate(dir, version) {
+  const file = join(dir, 'app.db');
+  if (!existsSync(file)) return null;
+  const db = new DatabaseSync(file);
+  try {
+    const has = table => db.prepare('SELECT 1 FROM sqlite_master WHERE name = ?').get(table);
+    if (!has('boards')) return null;
+    const last = has('audit') && db.prepare("SELECT data FROM audit WHERE action = 'app.start' ORDER BY id DESC LIMIT 1").get();
+    const old = last ? JSON.parse(last.data).version : undefined;
+    if (old === version) return null;
+    const name = `before-update-${/^\d+(\.\d+){1,3}$/.test(old) ? old : 'older'}-to-${version}.backup`, target = join(dir, name);
+    const fresh = `${target}.new`, trial = `${target}.try`, clear = () => { for (const f of [fresh, trial]) for (const end of ['', '-wal', '-shm', '-journal']) rmSync(f + end, { force: true }); };
+    clear();
+    try {
+      copyTo(db, fresh);
+      copyFileSync(fresh, trial); // opening it changes its structure, so that is tried with a second copy
+      const usable = openBackup(trial);
+      if (!usable) throw new Error('The copy cannot be restored.');
+      usable.close();
+      renameSync(fresh, target); // only a copy that can be restored gets the name
+    } finally { clear(); }
+    for (const b of savedBackups(dir).filter(b => b.name !== name).slice(KEEP - 1)) rmSync(join(dir, b.name), { force: true });
+    return name;
+  } finally { db.close(); }
 }
 
 export function openStore(file) {
@@ -141,12 +181,7 @@ export function openStore(file) {
       }
       return { rates: p('rates') ?? null, design: p('design') ?? null, tvs: [...tvs.values()] };
     },
-    // Open logins stay behind.
-    backup: file => {
-      db.prepare('VACUUM INTO ?').run(file);
-      const c = new DatabaseSync(file);
-      try { c.exec('PRAGMA secure_delete = ON; DELETE FROM sessions'); } finally { c.close(); }
-    },
+    backup: file => copyTo(db, file),
     // Everything, for a new server.
     takeOver: (file, e) => from(file, () => { guard(false); db.exec('DELETE FROM main.sessions'); TABLES.forEach(copy); guard(true); store.log(e); }),
     // The look and the lists only. Rates come back as a draft, and log, history, TVs and password stay as they are.
@@ -174,6 +209,8 @@ export function openStore(file) {
       .map(r => [r.key, JSON.parse(r.value)]))),
     boards: () => db.prepare("SELECT data FROM boards WHERE rate_set = 'main' ORDER BY pos").all()
       .map(r => JSON.parse(r.data)),
+    // Changes with every change of the lists or the typed rates and with every publication, so a page can say which ones it was looking at.
+    mark: () => sha256(JSON.stringify([store.boards(), store.latest('rates')?.id])),
     saveBoards: boards => tx(() => {
       const q = db.prepare("UPDATE boards SET data = ? WHERE rate_set = 'main' AND id = ?");
       for (const b of boards) q.run(JSON.stringify(b), b.id);

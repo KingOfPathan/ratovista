@@ -34,7 +34,7 @@ try {
   await ask('/api/setup', { code: /Your code: (\S+)/.exec(said)[1], password });
   const state = await ask('/api/state');
   assert.equal(state.version, JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version);
-  await ask('/api/rates/publish', { values: Object.fromEntries(state.boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, Object.fromEntries(b.columns.map(c => [c.key, '1.5']))]))])), confirmed: true });
+  await ask('/api/rates/publish', { values: Object.fromEntries(state.boards.map(b => [b.id, Object.fromEntries(b.rows.map(r => [r.id, Object.fromEntries(b.columns.map(c => [c.key, '1.5']))]))])), base: state.mark, confirmed: true });
   const number = (await ask('/api/state')).live.rates.id;
   assert.equal((await ask('/app.apk')).subarray(0, 2).toString(), 'PK');
   assert.ok(existsSync(join(home, 'Ratovista/app.db')), 'the data is outside the program');
